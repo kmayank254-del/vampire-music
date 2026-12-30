@@ -1,13 +1,35 @@
 import {youtubeSettings as cfg} from './youtube-config.mjs';
 import {eligible,campaignSummary,promotionEstimate,promotionDetails,money} from './youtube-model.mjs';
 const form=document.querySelector('#youtube-booking');
-const {packageId,budget}=form.elements;
+const {packageId,budget,startDate}=form.elements;
 const formats=form.querySelector('fieldset');
 const result=form.querySelector('output');
 const submit=form.querySelector('button');
 const status=form.querySelector('[role=status]');
 const selected=()=>Array.from(formats.querySelectorAll(':checked'),c=>c.value);
 let sending=false;
+
+function escapeText(v) {
+  return String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+// Prevent past campaign start dates in the date picker and default to tomorrow
+function setMinStartDate() {
+  if (!startDate) return;
+  const now = new Date();
+  const todayIso = now.toISOString().slice(0, 10);
+  startDate.min = todayIso;
+  if (!startDate.value) {
+    const tomorrow = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
+    startDate.value = tomorrow;
+  }
+}
+setMinStartDate();
+
 function update() {
   try {
     result.textContent=campaignSummary(packageId.value,selected(),budget.value);
@@ -53,13 +75,37 @@ form.addEventListener('submit',async e=>{
 
   const data=Object.fromEntries(new FormData(form));
   data.formats=selected();
+  data.sourcePage=window.location.pathname;
+  try {data.utm=sessionStorage.getItem('vampire_utm')||'';} catch {data.utm='';}
   try {promotionDetails(data);} catch(err){status.textContent=err.message;return;}
   sending=true;submit.disabled=true;status.textContent='Sending request…';
   try {
     const r=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     if(!r.ok) throw Error('Could not confirm receipt. Check your details or use the WhatsApp quote link.');
-    form.reset();choose();
-    status.textContent='Booking request received. Our team will contact you to confirm campaign details and pricing.';
+
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:'inquiry_submitted',service:'YouTube Ads',source_page:data.sourcePage});
+    if(typeof window.gtag==='function') window.gtag('event','generate_lead',{service:'YouTube Ads'});
+    if(typeof window.fbq==='function') window.fbq('track','Lead',{content_name:'YouTube Ads'});
+
+    const pkgName=cfg.packages.find(p=>p.id===data.packageId)?.name||data.packageId;
+    const waText=[
+      'Hello Vampire Music Company, I submitted a YouTube Ads booking request.',
+      'Name: '+data.name,
+      'Artist/Project: '+data.project,
+      'Package: '+pkgName,
+      'Video: '+data.video
+    ].join(' · ');
+    const waHref='https://wa.me/918789473568?text='+encodeURIComponent(waText);
+
+    form.reset();choose();setMinStartDate();
+    status.innerHTML=`
+      <div class="confirm-card">
+        <strong>YouTube campaign request received — thank you, ${escapeText(data.name)}.</strong>
+        <p>Our team will verify your video eligibility, targeting and quote and contact you on email/WhatsApp.</p>
+        <a class="btn secondary" href="${escapeText(waHref)}" target="_blank" rel="noopener noreferrer">Fast-track on WhatsApp ↗</a>
+      </div>
+    `;
   } catch(err) {status.textContent=err.message;}
   finally {sending=false;update();}
 });
@@ -96,6 +142,7 @@ applyEstimate.addEventListener('click',()=>{
   budget.value=String(e.media);
   packageId.value='custom';choose();
   form.elements.goal.value=mode==='goal'?entry.value:(e.average||'');
-  form.elements.name.focus();
+  document.querySelector('#campaign-calculator')?.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>form.elements.name.focus(),250);
 });
 showEstimate();

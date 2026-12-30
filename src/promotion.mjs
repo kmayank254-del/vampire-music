@@ -5,13 +5,13 @@ export const approach = `<div class="promo-block"><h2>How your campaign works</h
 <li><h3>Launch and compare</h3><p>After creative approval and Google Ads review, we compare eligible skippable, in-feed or Shorts placements. Bumper and non-skippable placements can serve a separate reach goal.</p></li>
 <li><h3>Review the response</h3><p>We compare cost and viewing behaviour by audience and format, then recommend which creative or location to test next.</p></li></ol></div>`;
 
-export const estimator = `<div id="views-estimator" class="yt-panel promo-estimator"><div><p class="eyebrow">Campaign planning</p><h2>YouTube views estimator</h2></div>
+export const estimator = `<div id="views-estimator" class="yt-panel promo-estimator"><div><p class="eyebrow">Quick Budget Planner</p><h2>YouTube views range estimator</h2></div>
 <div class="estimate-modes" role="group" aria-label="Estimate mode"><button type="button" data-mode="budget" aria-pressed="true">I have a budget</button><button type="button" data-mode="goal" aria-pressed="false">I have a view goal</button></div>
 <label><span id="estimate-label">Total planning budget (₹)</span><input id="estimate-input" type="number" inputmode="decimal" min="0.01" step="0.01" max="999999999" value="5000"></label>
 <output id="estimate-result" aria-live="polite"></output>
-<p>Reference CPV (cost per paid view): ₹0.11 low, ₹0.16 average and ₹0.21 high. The estimate reserves ₹250 for a proposed management charge. Published packages have their own fee; this allowance is never added on top of a package price. Taxes are confirmed in your quote.</p>
-<p>These external benchmarks are planning assumptions, not Vampire Music Company results. Actual CPV varies by video, audience, format and auction competition. <a class="under" href="https://dhunlabs.studio/tools/youtube-views-estimator">DhunLabs benchmark source</a></p>
-<button type="button" id="use-estimate">Use estimate in enquiry</button></div>`;
+<p>Reference CPV (cost per paid view): ₹0.11 low, ₹0.16 average and ₹0.21 high. The estimate reserves ₹250 for a proposed management charge. Published packages below have their own fixed fee; this allowance is never added on top of a package price. Taxes are confirmed in your quote.</p>
+<p>Based on Indian music-video CPV planning benchmarks; actual CPV varies by video, audience, format and auction competition.</p>
+<button type="button" id="use-estimate">Apply estimate to Step 1 calculator ↓</button></div>`;
 
 export const reporting = `<div class="promo-block"><h2>What your campaign report shows</h2>
 <p class="intro">For your campaign dates, we report actual Google Ads delivery. Advertising spend and agency fees appear separately.</p>

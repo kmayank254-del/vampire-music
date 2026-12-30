@@ -6,8 +6,9 @@ import {homepage} from './homepage.mjs';
 import {artists, briefs} from './content.mjs';
 
 const whatsapp = 'https://wa.me/918789473568?text=Hello%20Vampire%20Music%20Company%2C%20I%20have%20a%20project%20inquiry.';
+const portalUrl = 'https://app.vampiremusic.in/sign-in?next=%2Fhome';
 const brand = '<a class="brand" href="/" aria-label="Vampire Music Company home"><img class="mark" src="/logo.png" width="40" height="40" alt=""><span>VAMPIRE<small>MUSIC COMPANY</small></span></a>';
-const link = (path,text) => `<a class="under" href="${path}">${text}</a>`;
+const link = (path,text,external=false) => `<a class="under" href="${path}"${external?' target="_blank" rel="noopener noreferrer"':''}>${text}</a>`;
 const labels = {
   '/':'Home',
   ...Object.fromEntries(Object.entries(briefs).map(([path,b])=>[path,b.title])),
@@ -34,18 +35,29 @@ function navigation(current) {
   return Object.entries(labels).map(([href,label])=>navLink(href,label,current)).join('');
 }
 
-function form(title,service,field,prompt) {
+function distributionFaq() {
+  const faqs = [
+    ['How much of my royalties do I keep?', 'You keep 100% of your net royalties across all three annual plans (Artist, Label and Multi-Label), with quarterly royalty accounting and payouts.'],
+    ['Can I transfer my existing catalog without losing Spotify streams?', 'Yes. During catalog transfer onboarding we align your existing ISRC codes, track metadata and artwork so stream counts and playlist links carry forward cleanly.'],
+    ['Are YouTube Content ID and channel whitelisting available?', 'Digital rights management and Content ID eligibility review are included, and our Label and Multi-Label plans include YouTube channel whitelisting and publishing registration.'],
+    ['Which platforms and caller-tune services are covered?', 'Releases are delivered to 230+ digital music services worldwide—including Spotify, Apple Music, YouTube Music, JioSaavn, Instagram & Facebook Reels, Amazon Music, Gaana, Hungama, Deezer, TIDAL and Shazam—plus caller ringback tone (CRBT) excerpt selection.'],
+    ['How do I schedule a release date after choosing a plan?', 'Upload your master audio, cover art, credits and preferred release date in your distribution dashboard (or share your timeline in the onboarding form below) so our team can verify metadata before platform delivery.']
+  ];
+  return `<section class="promo-faq" aria-labelledby="dist-faq-title"><h2 id="dist-faq-title">Distribution questions</h2>${faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
+}
+
+export function form(title,service,field,prompt,extraField='') {
   const serviceControl = service
     ? `<input type="hidden" name="service" value="${service}">`
     : '<label>Area of interest<select name="service"><option>General inquiry</option><option>Music distribution</option><option>Music marketing</option></select></label>';
-  return `<section class="split inquiry" id="contact"><div><h2>${title}</h2><p class="intro">Share your project details so our team can follow up by email or WhatsApp.</p><p class="whatsapp">${link(whatsapp,'Chat on WhatsApp (+91 87894 73568)')}</p></div>
+  return `<section class="split inquiry" id="contact"><div><h2>${title}</h2><p class="intro">Share your project details so our team can follow up by email or WhatsApp.</p><p class="whatsapp">${link(whatsapp,'Chat on WhatsApp (+91 87894 73568) ↗',true)}</p></div>
   <form id="inquiry" method="post" action="/api/inquiries">
   <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
   <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-  <label>Phone or WhatsApp (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+  <label>Phone or WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
   ${field ? `<label>${field}<input name="project" maxlength="160" required></label>` : ''}
-  ${serviceControl}${service === 'Music distribution' ? '<label>Distribution plan<select name="plan"><option value="">Help me choose</option>'+plans.map(p=>`<option value="${p.name}">${p.name} · ${p.price}/year</option>`).join('')+'</select></label>' : ''}<label>${prompt}<textarea name="message" maxlength="4000" required></textarea></label>
-  <button type="submit">Send inquiry</button><p role="status" id="status"></p></form></section>`;
+  ${serviceControl}${service === 'Music distribution' ? '<label>Distribution plan<select name="plan"><option value="">Help me choose</option>'+plans.map(p=>`<option value="${p.name}">${p.name} · ${p.price}/year</option>`).join('')+'</select></label>' : ''}${extraField}<label>${prompt}<textarea name="message" maxlength="4000" required></textarea></label>
+  <button type="submit">Send inquiry</button><div role="status" id="status"></div></form></section>`;
 }
 function roster() {
   return `<section class="directory" id="artists"><h2>Artists we distribute.</h2>
@@ -60,10 +72,12 @@ function masthead(label,heading,description,action='') {
 function servicesPage(brief) {
   const cards = brief.items.map(([name,copy])=>`<article><h2>${name}</h2><p>${copy}</p></article>`).join('');
   const distribution = brief.service === 'Music distribution';
-  return masthead(brief.title,brief.heading,brief.intro,distribution ? '<a class="btn" href="#plans">Compare plans</a>' : '<a class="btn" href="#inquiry">'+brief.form+'</a>')+
+  return masthead(brief.title,brief.heading,brief.intro,distribution ? '<div class="actions"><a class="btn" href="#plans">Compare plans</a><a class="btn secondary" href="#inquiry">Request onboarding</a></div>' : '<a class="btn" href="#inquiry">'+brief.form+'</a>')+
     (distribution ? pricing() : '')+
     (distribution || brief.service === 'Label partnership' ? storeGallery() : '')+
-    `<section class="cards" aria-label="Service details">${cards}</section>`+form(brief.form,brief.service,brief.field,brief.prompt);
+    `<section class="cards" aria-label="Service details">${cards}</section>`+
+    (distribution ? distributionFaq() : '')+
+    form(brief.form,brief.service,brief.field,brief.prompt);
 }
 
 function aboutPage() {
@@ -85,7 +99,7 @@ function privacyPage() {
       <article><h2>2. How We Use Your Details</h2><p>We use submitted details strictly to evaluate your release or campaign brief, share distribution or marketing quotes, coordinate onboarding, and respond via email or WhatsApp. We do not sell or rent client contact data to third parties.</p></article>
       <article><h2>3. Data Storage &amp; Access Security</h2><p>Submitted inquiries are stored in Google Cloud Firestore with access restricted to authorized Vampire Music Company administrators. Client distribution accounts on <code>app.vampiremusic.in</code> are governed by their portal sign-in credentials.</p></article>
       <article><h2>4. Third-Party Platforms</h2><p>Links to external services such as Spotify, WhatsApp Business and YouTube operate under their respective privacy policies. Advertising campaigns run through official Meta Ads and Google Ads systems.</p></article>
-      <article><h2>5. Contact &amp; Data Requests</h2><p>To update or request deletion of an inquiry submitted on this site, contact us via ${link('/contact','our contact form')} or ${link(whatsapp,'WhatsApp Business (+91 87894 73568)')}. Last updated: December 2026.</p></article>
+      <article><h2>5. Contact &amp; Data Requests</h2><p>To update or request deletion of an inquiry submitted on this site, contact us via ${link('/contact','our contact form')} or ${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}. Last updated: December 2026.</p></article>
     </div></section>`;
 }
 
@@ -100,7 +114,7 @@ function termsPage() {
 }
 
 function adminPage() {
-  return masthead('Team Portal','Lead Inbox.','Review and manage distribution inquiries, YouTube Ads bookings, marketing briefs and client reviews.')+
+  return masthead('Team Portal','Lead Inbox.','Review, filter, export and reply to distribution inquiries, YouTube Ads bookings, Meta Ads briefs and client reviews.')+
     `<section><div id="admin-root" class="admin-shell"><div class="admin-bar"><p>Checking admin session…</p></div></div></section><script type="module" src="/admin.js"></script>`;
 }
 
@@ -108,8 +122,8 @@ export function createPages(home) {
   const general = form('What’s your next release?',null,null,'How can we help?');
   const content = {
     '/': [homepage(home),'Music distribution and music marketing for independent artists and record labels.'],
-    '/music-marketing':[marketingPage(),'Spotify promotion packages with Meta Ads for artists and labels.'],
-    '/music-marketing/youtube-ads':[marketingPage(true),'YouTube Ads campaigns for music videos.'],
+    '/music-marketing':[marketingPage(false,form),'Spotify promotion packages with Meta Ads for artists and labels.'],
+    '/music-marketing/youtube-ads':[marketingPage(true,form),'YouTube Ads campaigns for music videos.'],
     '/portfolio':[masthead('Distribution portfolio','Our distribution portfolio.','Explore artists with music in our distribution catalog and visit their Spotify profiles.')+roster(),'Explore the Vampire Music Company distribution portfolio and artist Spotify profiles.'],
     '/about':[aboutPage(),'Learn about Vampire Music Company and the artists and labels we serve.'],
     '/contact':[masthead('Contact us','Tell us about your project.','For distribution or music marketing inquiries, send a brief below or start a WhatsApp conversation.')+general,'Contact Vampire Music Company about your release, label partnership or campaign.'],
@@ -123,6 +137,6 @@ export function createPages(home) {
     const robotsMeta = path === '/admin' ? '<meta name="robots" content="noindex,nofollow">' : '';
     return [path,`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141216"><title>${title}</title><meta name="description" content="${description}">${robotsMeta}<meta property="og:type" content="website"><meta property="og:site_name" content="Vampire Music Company"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="/og.png"><link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styles.css"><script defer src="/site.js"></script></head>
-<body><a href="#top" class="skip">Skip to content</a><header>${brand}<nav aria-label="Main navigation">${[['/','Home'],['/#services','Services'],['/music-distribution','Music Distribution'],['/portfolio','Portfolio'],['/music-marketing','Music Marketing']].map(([href,label])=>navLink(href,label,path,'desktop')).join('')}<details class="menu"><summary>Explore</summary><div>${navigation(path)}</div></details><a class="btn" href="/contact">Get in touch</a></nav></header><main id="top" tabindex="-1">${body}</main><footer><div>${brand}<p>Music distribution &amp; paid marketing for artists and record labels.</p></div><nav aria-label="Footer navigation">${navigation(path)}</nav><div class="footer-contact"><b>Contact &amp; Portals</b>${link('https://app.vampiremusic.in/sign-in?next=%2Fhome','Distribution Client Login')}${link(whatsapp,'WhatsApp Business (+91 87894 73568)')}${link('/contact','Send an inquiry')}</div></footer><div class="footer-meta"><span>© 2026 Vampire Music Company. All rights reserved.</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/admin">Admin Inbox</a></div></div></body></html>`];
+<body><a href="#top" class="skip">Skip to content</a><header>${brand}<nav aria-label="Main navigation">${[['/','Home'],['/#services','Services'],['/music-distribution','Music Distribution'],['/portfolio','Portfolio'],['/music-marketing','Music Marketing']].map(([href,label])=>navLink(href,label,path,'desktop')).join('')}<a href="${portalUrl}" class="desktop" target="_blank" rel="noopener noreferrer">Client Login ↗</a><details class="menu"><summary>Explore</summary><div>${navigation(path)}<a href="${portalUrl}" target="_blank" rel="noopener noreferrer">Client Login ↗</a></div></details><a class="btn" href="/contact">Get in touch</a></nav></header><main id="top" tabindex="-1">${body}</main><footer><div>${brand}<p>Music distribution &amp; paid marketing for artists and record labels.</p></div><nav aria-label="Footer navigation">${navigation(path)}</nav><div class="footer-contact"><b>Contact &amp; Portals</b>${link(portalUrl,'Distribution Client Login ↗',true)}${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}${link('/contact','Send an inquiry')}</div></footer><div class="footer-meta"><span>© 2026 Vampire Music Company. All rights reserved.</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/admin">Admin Inbox</a></div></div></body></html>`];
   }));
 }

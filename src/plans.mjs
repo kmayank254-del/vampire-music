@@ -14,10 +14,13 @@ const dashboardUrl = 'https://app.vampiremusic.in/sign-in?next=%2Fhome';
 
 export function pricing() {
   const items = features => features.map(feature=>`<li>${feature}</li>`).join('');
-  return `<section id="plans"><div class="section-title"><h2>Distribution plans</h2></div>
+  return `<section id="plans"><div class="section-title"><p class="eyebrow">Annual Plans</p><h2>Distribution plans</h2><p>Existing client? Open your portal directly. New artist or label? Request onboarding below and we will set up your workspace.</p></div>
     <div class="price-grid">${plans.map(plan=>`<article class="price-card"><h3>${plan.name}</h3><p>${plan.audience}</p>
     <p class="price"><b>${plan.price}</b> / year</p><strong>${plan.scope}</strong>
     <ul>${items([...shared.slice(0,2), ...plan.extras])}</ul>
-    <a class="btn" href="${dashboardUrl}" aria-label="Get Started with the ${plan.name} plan">Get Started</a></article>`).join('')}</div>
+    <div class="card-cta-stack">
+      <a class="btn" href="${dashboardUrl}" aria-label="Get Started with the ${plan.name} plan">Get Started</a>
+      <a class="btn secondary" href="#inquiry" data-plan="${plan.name}">New? Request ${plan.name} Onboarding</a>
+    </div></article>`).join('')}</div>
     <div class="included"><h3>Included in every plan</h3><ul>${items(shared.slice(2))}</ul></div></section>`;
 }

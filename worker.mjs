@@ -32,6 +32,9 @@ async function saveInquiry(request,env) {
       raw.message='YouTube advertising booking request\n'+campaignSummary(raw.packageId,raw.formats,raw.budget)+'\nCampaign brief: '+raw.brief.trim();
     } catch {return failure(400,'Check campaign selection and budget');}
   }
+  if (typeof raw.campaignPackage === 'string' && raw.campaignPackage.trim() && typeof raw.message === 'string') {
+    raw.message = 'Campaign package: ' + raw.campaignPackage.trim().slice(0, 120) + '\n' + raw.message;
+  }
   const data = {};
   for (const [key,max] of Object.entries({name:120,email:254,phone:40,project:160,service:50,message:4000})) {
     const optional = key === 'phone' || key === 'project';
@@ -43,6 +46,14 @@ async function saveInquiry(request,env) {
   if (raw.project !== undefined && !data.project) return failure(400,'Enter a project name');
   data.plan = raw.plan ?? '';
   if (data.plan !== '' && (data.service !== 'Music distribution' || !PLAN_NAMES.includes(data.plan))) return failure(400,'Check distribution plan');
+
+  const sourcePage = typeof raw.sourcePage === 'string' && raw.sourcePage.startsWith('/') ? raw.sourcePage.trim().slice(0, 80) : '';
+  const utm = typeof raw.utm === 'string' ? raw.utm.trim().slice(0, 180) : '';
+  if (sourcePage || utm) {
+    const tag = `\n[Lead source: ${sourcePage || '/'}${utm ? ' · UTM: ' + utm : ''}]`;
+    if (data.message.length + tag.length <= 4000) data.message += tag;
+  }
+
   const configured = Boolean(env.RESEND_API_KEY && env.NOTIFICATION_FROM && env.NOTIFICATION_TO);
   const receipt = await env.DB.prepare('INSERT INTO inquiries(name,email,phone,project,service,message,distribution_plan,notification_status) VALUES(?,?,?,?,?,?,?,?)')
     .bind(data.name,data.email,data.phone,data.project,data.service,data.message,data.plan,configured?'pending':'unconfigured').run();

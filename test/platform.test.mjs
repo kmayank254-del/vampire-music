@@ -139,3 +139,32 @@ test('legal pages, admin bundle, active stores, SEO files and multi-checkbox for
   const formRes=await worker.fetch(new Request(origin+'/api/inquiries',{method:'POST',body:formBody}),env);
   assert.equal(formRes.status,201);
 });
+
+test('workflow upgrades: Meta Ads brief form, Distribution FAQ, new-tab external links, no mid-funnel leak, and UTM source attribution',async()=>{
+  const distHtml=await (await get('/music-distribution')).text();
+  assert.match(distHtml,/data-plan="Artist"/);
+  assert.match(distHtml,/Distribution questions/);
+
+  const mktHtml=await (await get('/music-marketing')).text();
+  assert.match(mktHtml,/id="inquiry"/);
+  assert.match(mktHtml,/name="campaignPackage"/);
+  assert.match(mktHtml,/data-campaign="Growth Meta Ads · ₹9,999 agency fee"/);
+
+  const ytHtml=await (await get('/music-marketing/youtube-ads')).text();
+  assert.doesNotMatch(ytHtml,/dhunlabs\.studio/);
+  assert.match(ytHtml,/Step 1 · Package &amp; Formats/);
+  assert.match(ytHtml,/Step 2 · Video &amp; Targeting Brief/);
+
+  const env=database();
+  const res=await submit({
+    ...input,
+    service:'Music marketing',
+    campaignPackage:'Growth Meta Ads · ₹9,999 agency fee',
+    sourcePage:'/music-marketing',
+    utm:'meta / paid / reels-growth'
+  },env);
+  assert.equal(res.status,201);
+  const savedMsg=env.sql.prepare('SELECT message FROM inquiries ORDER BY id DESC LIMIT 1').get().message;
+  assert.match(savedMsg,/Campaign package: Growth Meta Ads · ₹9,999 agency fee/);
+  assert.match(savedMsg,/\[Lead source: \/music-marketing · UTM: meta \/ paid \/ reels-growth\]/);
+});

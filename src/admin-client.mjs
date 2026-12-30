@@ -47,6 +47,70 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function splitLeadSource(rawMessage) {
+  const text = String(rawMessage ?? '');
+  const match = text.match(/\n\[Lead source: ([^\]]+)\]$/);
+  if (!match) return { cleanMessage: text, leadSource: '' };
+  return {
+    cleanMessage: text.slice(0, match.index),
+    leadSource: match[1],
+  };
+}
+
+function buildClientWhatsAppReply(item) {
+  const digits = String(item.phone ?? '').replace(/\D/g, '');
+  if (digits.length < 10 || digits.length > 15) return null;
+  const normalized = digits.length === 10 ? '91' + digits : digits;
+  const greeting = `Hello ${item.name}, this is Vampire Music Company following up on your ${item.service}${
+    item.project ? ' (' + item.project + ')' : ''
+  } inquiry. Let us know a good time to discuss the next steps.`;
+  return 'https://wa.me/' + normalized + '?text=' + encodeURIComponent(greeting);
+}
+
+function buildClientEmailReply(item) {
+  const subject = `Vampire Music Company · Your ${item.service} inquiry${item.project ? ' — ' + item.project : ''}`;
+  const body = `Hello ${item.name},\n\nThank you for contacting Vampire Music Company regarding ${item.service}.\n\n`;
+  return `mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function csvCell(val) {
+  const s = String(val ?? '').replaceAll('"', '""');
+  return `"${s}"`;
+}
+
+function exportLeadsCsv(leads) {
+  const header = ['Date', 'Name', 'Email', 'Phone', 'Service', 'Plan', 'Project', 'Status', 'Source / UTM', 'Message', 'Admin Notes'];
+  const rows = leads.map((item) => {
+    const dt = item.createdAtMs ? new Date(item.createdAtMs).toISOString() : '';
+    const { cleanMessage, leadSource } = splitLeadSource(item.message);
+    return [
+      dt,
+      item.name,
+      item.email,
+      item.phone,
+      item.service,
+      item.distributionPlan,
+      item.project,
+      item.status,
+      leadSource,
+      cleanMessage,
+      item.adminNotes,
+    ]
+      .map(csvCell)
+      .join(',');
+  });
+  const csv = [header.map(csvCell).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vampire-music-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 const root = document.getElementById('admin-root');
 if (root) {
   const standaloneUrl = new URL(window.location.href);
@@ -57,6 +121,8 @@ if (root) {
 
   let unsub = null;
   let currentLeads = [];
+  let activeFilter = 'all';
+  let searchQuery = '';
   let flashMessage = '';
   let showOpenInBrowser = window.self !== window.top;
 
@@ -111,12 +177,52 @@ if (root) {
   }
 
   function renderInbox(user) {
+    const counts = {
+      all: currentLeads.length,
+      new: currentLeads.filter((l) => l.status === 'new').length,
+      contacted: currentLeads.filter((l) => l.status === 'contacted').length,
+      in_progress: currentLeads.filter((l) => l.status === 'in_progress').length,
+      closed: currentLeads.filter((l) => l.status === 'closed').length,
+    };
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = currentLeads.filter((item) => {
+      if (activeFilter !== 'all' && item.status !== activeFilter) return false;
+      if (!q) return true;
+      const hay = [item.name, item.email, item.phone, item.project, item.service, item.distributionPlan, item.message]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+
+    const filterTabs = [
+      ['all', `All (${counts.all})`],
+      ['new', `New (${counts.new})`],
+      ['contacted', `Contacted (${counts.contacted})`],
+      ['in_progress', `In Progress (${counts.in_progress})`],
+      ['closed', `Closed (${counts.closed})`],
+    ]
+      .map(
+        ([key, label]) =>
+          `<button type="button" class="btn ${activeFilter === key ? '' : 'secondary'} filter-pill" data-filter="${key}" aria-pressed="${
+            activeFilter === key
+          }">${escapeHtml(label)}</button>`
+      )
+      .join('');
+
     const itemsHtml =
-      currentLeads.length === 0
-        ? `<div class="lead-card"><p>No inquiries recorded yet. New submissions from Contact, Music Distribution, and YouTube Ads forms will appear here live.</p></div>`
-        : `<ul class="lead-list">${currentLeads
+      filtered.length === 0
+        ? `<div class="lead-card"><p>${
+            currentLeads.length === 0
+              ? 'No inquiries recorded yet. New submissions from Contact, Music Distribution, Meta Ads and YouTube Ads forms will appear here live.'
+              : 'No inquiries match the current filter or search.'
+          }</p></div>`
+        : `<ul class="lead-list">${filtered
             .map((item) => {
               const dt = item.createdAtMs ? new Date(item.createdAtMs).toLocaleString('en-IN') : 'Just now';
+              const { cleanMessage, leadSource } = splitLeadSource(item.message);
+              const waReply = buildClientWhatsAppReply(item);
+              const emailReply = buildClientEmailReply(item);
               return `
                 <li class="lead-card" data-id="${escapeHtml(item.id)}">
                   <div class="lead-head">
@@ -124,12 +230,23 @@ if (root) {
                       <h3>${escapeHtml(item.name)}</h3>
                       <p>${escapeHtml(item.email)}${item.phone ? ' · ' + escapeHtml(item.phone) : ''} · <small>${escapeHtml(dt)}</small></p>
                     </div>
-                    <span class="eyebrow" style="margin:0">${escapeHtml(item.service)}${
-                      item.distributionPlan ? ' · ' + escapeHtml(item.distributionPlan) : ''
-                    }</span>
+                    <div class="actions">
+                      <span class="eyebrow" style="margin:0">${escapeHtml(item.service)}${
+                        item.distributionPlan ? ' · ' + escapeHtml(item.distributionPlan) : ''
+                      }</span>
+                      ${leadSource ? `<span class="tag" style="margin:0">${escapeHtml(leadSource)}</span>` : ''}
+                    </div>
                   </div>
                   ${item.project ? `<p><strong>Project / Artist:</strong> ${escapeHtml(item.project)}</p>` : ''}
-                  <div class="lead-msg">${escapeHtml(item.message)}</div>
+                  <div class="lead-msg">${escapeHtml(cleanMessage)}</div>
+                  <div class="actions">
+                    ${
+                      waReply
+                        ? `<a class="btn" href="${escapeHtml(waReply)}" target="_blank" rel="noopener noreferrer">Reply on WhatsApp ↗</a>`
+                        : ''
+                    }
+                    <a class="btn secondary" href="${escapeHtml(emailReply)}">Reply via Email</a>
+                  </div>
                   <div class="lead-actions">
                     <select aria-label="Lead status" class="lead-status">
                       ${['new', 'contacted', 'in_progress', 'closed']
@@ -154,14 +271,41 @@ if (root) {
       <div class="admin-bar">
         <div>
           <strong>Signed in as ${escapeHtml(user.email)}</strong>
-          <p>Total inquiries: ${currentLeads.length}${flashMessage ? ' · ' + escapeHtml(flashMessage) : ''}</p>
+          <p>Showing ${filtered.length} of ${currentLeads.length} inquiries${flashMessage ? ' · ' + escapeHtml(flashMessage) : ''}</p>
         </div>
-        <button type="button" id="admin-signout-btn" class="btn secondary">Sign out</button>
+        <div class="actions">
+          <button type="button" id="admin-export-btn" class="btn secondary" ${currentLeads.length === 0 ? 'disabled' : ''}>Export CSV</button>
+          <button type="button" id="admin-signout-btn" class="btn secondary">Sign out</button>
+        </div>
+      </div>
+      <div class="admin-toolbar">
+        <div class="actions">${filterTabs}</div>
+        <input type="search" id="admin-search" placeholder="Search name, email, phone, project, UTM…" value="${escapeHtml(searchQuery)}" aria-label="Search leads">
       </div>
       ${itemsHtml}
     `;
 
     document.getElementById('admin-signout-btn')?.addEventListener('click', () => signOut(auth));
+    document.getElementById('admin-export-btn')?.addEventListener('click', () => exportLeadsCsv(filtered));
+
+    for (const pill of root.querySelectorAll('.filter-pill')) {
+      pill.addEventListener('click', () => {
+        activeFilter = pill.getAttribute('data-filter') || 'all';
+        renderInbox(user);
+      });
+    }
+
+    const searchEl = document.getElementById('admin-search');
+    searchEl?.addEventListener('input', () => {
+      searchQuery = searchEl.value;
+      const pos = searchEl.selectionStart ?? searchQuery.length;
+      renderInbox(user);
+      const nextSearch = document.getElementById('admin-search');
+      if (nextSearch) {
+        nextSearch.focus();
+        nextSearch.setSelectionRange(pos, pos);
+      }
+    });
 
     for (const card of root.querySelectorAll('.lead-card[data-id]')) {
       const id = card.getAttribute('data-id');
