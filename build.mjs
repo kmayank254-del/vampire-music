@@ -1,14 +1,28 @@
 import {stores} from './src/stores.mjs';
 import {plans} from './src/plans.mjs';
 import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
+import {build} from 'esbuild';
 import {createPages} from './src/site.mjs';
 
+const adminBundle = await build({
+  entryPoints: ['src/admin-client.mjs'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  target: 'es2022',
+  write: false,
+});
+
 const pages = createPages(await readFile('src/home.html','utf8'));
-const assets = {};
+const assets = {
+  '/admin.js': {type:'text/javascript', binary:false, body:adminBundle.outputFiles[0].text}
+};
 for (const [path,file,type,binary] of [
   ['/violet-wave.jpg','src/violet-wave.jpg','image/jpeg',true],
+  ['/og.png','src/og.png','image/png',true],
   ...stores.map(([slug])=>['/stores/'+slug+'.png','src/stores/'+slug+'.png','image/png',true]),
   ['/logo.png','logo.png','image/png',true],
+  ['/favicon.ico','logo.png','image/png',true],
   ['/styles.css','src/styles.css','text/css',false],
   ...['youtube-client','youtube-config','youtube-model'].map(name=>['/'+name+'.mjs','src/'+name+'.mjs','text/javascript',false]),
   ['/site.js','src/client.js','text/javascript',false]

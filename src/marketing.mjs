@@ -30,12 +30,12 @@ function additionalPromotion() {
         <a class="btn" href="${enquire('Instagram Reel Promotion starting at ₹15,000')}">Enquire on WhatsApp</a>
       </article>
       <article class="price-card">
-        <h3>Spotify Playlist Promotion</h3>
-        <p>Stream targets depend on listener response. Actual results vary.</p>
+        <h3>Spotify Listener Outreach</h3>
+        <p>Ad-driven outreach targets; actual streams depend on organic listener response.</p>
         <ul class="playlist-tiers">${spotifyTiers.map(([target,price])=>`<li>
-          <a class="under" href="${enquire('Spotify Playlist Promotion with a '+target+' stream target at '+price)}"
-             aria-label="Enquire on WhatsApp about the ${target} stream target for ${price}">
-            <span>${target} streams</span><strong>${price}</strong>
+          <a class="under" href="${enquire('Spotify Listener Outreach campaign ('+target+' target) at '+price)}"
+             aria-label="Enquire on WhatsApp about the ${target} target campaign for ${price}">
+            <span>${target} target reach</span><strong>${price}</strong>
           </a></li>`).join('')}</ul>
       </article>
     </div>
@@ -44,7 +44,7 @@ function additionalPromotion() {
 
 function metaPlans() {
   const cards = campaigns.map(p=>`<article class="price-card">
-    <h3>${p.name}</h3>${p.recommended?'<strong class="tag">Recommended</strong>':''}
+    <div class="plan-head"><h3>${p.name}</h3>${p.recommended?'<strong class="tag">Recommended</strong>':''}</div>
     <p class="price"><b>${p.fee}</b> agency fee</p>
     <strong>${p.days} days · ${p.songs} songs · ${p.reels} reels</strong>
     <p>${p.reels/p.songs} promotional reels per song</p>

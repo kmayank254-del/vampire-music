@@ -1,8 +1,8 @@
 export const stores = [
   ['spotify','Spotify'], ['youtube-music','YouTube Music'], ['apple-music','Apple Music'],
-  ['amazon-music','Amazon Music'], ['facebook','Facebook'], ['deezer','Deezer'],
-  ['jiosaavn','JioSaavn'], ['gaana','Gaana'], ['wynk-music','Wynk Music'],
-  ['hungama-music','Hungama Music'], ['resso','Resso'], ['shazam','Shazam']
+  ['amazon-music','Amazon Music'], ['instagram','Instagram & Reels'], ['facebook','Facebook'],
+  ['jiosaavn','JioSaavn'], ['gaana','Gaana'], ['hungama-music','Hungama Music'],
+  ['deezer','Deezer'], ['tidal','TIDAL'], ['shazam','Shazam']
 ];
 
 export function storeLogos() {

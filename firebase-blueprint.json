@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Inquiry": {
+      "title": "Client Inquiry",
+      "description": "Music distribution, marketing, YouTube Ads, or client review inquiry submitted on Vampire Music Company",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Client or artist name",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "description": "Client contact email",
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone or WhatsApp number",
+          "maxLength": 40
+        },
+        "project": {
+          "type": "string",
+          "description": "Artist, label, or release project title",
+          "maxLength": 160
+        },
+        "service": {
+          "type": "string",
+          "description": "Requested Vampire Music service category",
+          "maxLength": 50
+        },
+        "message": {
+          "type": "string",
+          "description": "Project brief, campaign calculation summary, or client review",
+          "maxLength": 4000
+        },
+        "distributionPlan": {
+          "type": "string",
+          "description": "Selected distribution plan when applicable",
+          "maxLength": 40
+        },
+        "notificationStatus": {
+          "type": "string",
+          "description": "Email notification delivery status",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "description": "Admin workflow status (new, contacted, in_progress, closed)",
+          "maxLength": 20
+        },
+        "adminNotes": {
+          "type": "string",
+          "description": "Internal follow-up notes recorded by the admin",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "project",
+        "service",
+        "message",
+        "distributionPlan",
+        "notificationStatus",
+        "status",
+        "adminNotes"
+      ]
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Server-recorded client inquiries and campaign briefs managed by the Vampire Music admin"
+    }
+  }
+}

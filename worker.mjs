@@ -10,7 +10,13 @@ async function saveInquiry(request,env) {
   try {
     const body = await request.text();
     if (body.length > 64000) return failure(413,'Submission too large');
-    raw = isForm ? Object.fromEntries(new URLSearchParams(body)) : JSON.parse(body);
+    if (isForm) {
+      const params = new URLSearchParams(body);
+      raw = Object.fromEntries(params);
+      if (params.has('formats')) raw.formats = params.getAll('formats');
+    } else {
+      raw = JSON.parse(body);
+    }
   } catch {return failure(400,'Invalid submission');}
   if (!raw || typeof raw !== 'object') return failure(400,'Invalid submission');
   if (raw.bookingType==='youtube-promotion') {
@@ -60,12 +66,25 @@ async function saveInquiry(request,env) {
 
 export default {
   async fetch(request,env) {
-    const path = new URL(request.url).pathname.replace(/\/$/,'') || '/';
+    const reqUrl = new URL(request.url);
+    const path = reqUrl.pathname.replace(/\/$/,'') || '/';
     if (path === '/api/inquiries') {
       if (request.method !== 'POST') return failure(405,'Use POST');
       return saveInquiry(request,env);
     }
     if (!['GET','HEAD'].includes(request.method)) return failure(405,'Use GET');
+    if (path === '/robots.txt') {
+      const robots = `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${reqUrl.origin}/sitemap.xml\n`;
+      return new Response(request.method==='HEAD'?null:robots,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'}});
+    }
+    if (path === '/sitemap.xml') {
+      const urls = Object.keys(PAGES)
+        .filter((p) => p !== '/admin')
+        .map((p) => `  <url><loc>${reqUrl.origin}${p === '/' ? '/' : p}</loc></url>`)
+        .join('\n');
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+      return new Response(request.method==='HEAD'?null:xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}});
+    }
     if (path==='/success-stories') return Response.redirect(new URL('/#success-stories',request.url),302);
     if (['/creative-studio','/for-artists','/for-record-labels'].includes(path)) {
       return Response.redirect(new URL('/#services',request.url),302);
@@ -78,8 +97,9 @@ export default {
       body=asset.binary ? Uint8Array.from(atob(asset.body),c=>c.charCodeAt(0)) : asset.body;
       type=asset.type;
     } else return new Response('Page not found',{status:404});
+    const cacheHeader = Object.hasOwn(ASSETS,path) ? 'public, max-age=86400' : 'no-cache';
     return new Response(request.method==='HEAD'?null:body,{headers:{
-      'Content-Type':type,'Cache-Control':Object.hasOwn(ASSETS,path)?'private, max-age=300':'private, no-cache',
+      'Content-Type':type,'Cache-Control':cacheHeader,
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'
     }});
   }

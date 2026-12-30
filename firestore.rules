@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection inquiries (ID: auto, created exclusively server-side via Firebase Admin SDK on POST /api/inquiries) ->
+//   name: string (required, immutable, 1..120),
+//   email: string (required, immutable, 3..254),
+//   phone: string (required, immutable, 0..40),
+//   project: string (required, immutable, 0..160),
+//   service: string (required, immutable, 1..50),
+//   message: string (required, immutable, 1..4000),
+//   distributionPlan: string (required, immutable, 0..40),
+//   notificationStatus: string (required, immutable, 'unconfigured'|'pending'|'accepted'|'failed'),
+//   status: string (required, mutable by admin, 'new'|'contacted'|'in_progress'|'closed'),
+//   adminNotes: string (required, mutable by admin, 0..2000),
+//   createdAt: timestamp (required, immutable),
+//   updatedAt: timestamp (required, == request.time on update)
+//
+// Access Matrix:
+// Public visitors submit inquiries via POST /api/inquiries on the Node.js server (Admin SDK), never directly via client SDK.
+// - inquiries/{inquiryId}:
+//     get, list, delete: isAdmin() (single verified studio owner email)
+//     create: false (server-only via Firebase Admin SDK)
+//     update: isAdmin() -> mutable fields: status, adminNotes, updatedAt (all lead PII and submission fields immutable)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email', '') == 'kmayank254@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidInquiry(data) {
+      return hasRequiredFields([
+          'name', 'email', 'phone', 'project', 'service', 'message',
+          'distributionPlan', 'notificationStatus', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'name', 'email', 'phone', 'project', 'service', 'message',
+          'distributionPlan', 'notificationStatus', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.phone is string && data.phone.size() <= 40
+        && data.project is string && data.project.size() <= 160
+        && data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 50
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 4000
+        && data.distributionPlan is string && data.distributionPlan.size() <= 40
+        && data.notificationStatus in ['unconfigured', 'pending', 'accepted', 'failed']
+        && data.status in ['new', 'contacted', 'in_progress', 'closed']
+        && data.adminNotes is string && data.adminNotes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if false;
+      allow update: if isAdmin()
+        && isValidInquiry(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'name', 'email', 'phone', 'project', 'service', 'message',
+          'distributionPlan', 'notificationStatus', 'createdAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+    }
+  }
+}

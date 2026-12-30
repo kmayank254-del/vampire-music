@@ -108,3 +108,34 @@ test('promotion enquiry persists structured brief and rejects invalid fields',as
  for(const v of [data.video,data.genre,data.language,data.location,data.goal,data.startDate,'₹799']) assert.ok(row.message.includes(v));
  for(const patch of [{video:'https://example.com/watch?v=abcdefghijk'},{phone:'123'},{goal:'-1'},{mediaBudget:'-1'},{genre:''},{startDate:'2027-02-30'}])assert.equal((await submit({...data,...patch},env)).status,400);
 });
+
+test('legal pages, admin bundle, active stores, SEO files and multi-checkbox form fallback resolve',async()=>{
+  for(const path of ['/privacy','/terms','/admin','/og.png','/admin.js','/robots.txt','/sitemap.xml']) {
+    const res=await get(path);
+    assert.equal(res.status,200,path);
+  }
+  const homeHtml=await (await get('/')).text();
+  assert.doesNotMatch(homeHtml,/Wynk Music|Resso/);
+  assert.match(homeHtml,/Instagram &amp; Reels|Instagram & Reels/);
+  assert.match(homeHtml,/TIDAL/);
+  assert.match(homeHtml,/property="og:image" content="\/og\.png"/);
+
+  const sitemapXml=await (await get('/sitemap.xml')).text();
+  assert.match(sitemapXml,/\/music-distribution<\/loc>/);
+  assert.doesNotMatch(sitemapXml,/\/admin<\/loc>/);
+
+  const env=database();
+  const formBody=new URLSearchParams({
+    name:'Form Fallback QA',
+    email:'form@example.test',
+    project:'Single MV',
+    service:'Music marketing',
+    bookingType:'youtube',
+    packageId:'pro',
+    brief:'Multi checkbox form test',
+  });
+  formBody.append('formats','skippable');
+  formBody.append('formats','bumper');
+  const formRes=await worker.fetch(new Request(origin+'/api/inquiries',{method:'POST',body:formBody}),env);
+  assert.equal(formRes.status,201);
+});

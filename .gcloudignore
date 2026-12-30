@@ -1,0 +1,11 @@
+# Keep runtime artifacts (dist/, node_modules/, server.mjs, firebase-applet-config.json)
+.git/
+.gitignore
+.env*
+node_modules/.cache/
+.cache/
+coverage/
+*.map
+*.tsbuildinfo
+test/
+README.md
