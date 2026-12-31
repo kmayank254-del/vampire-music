@@ -144,6 +144,10 @@ test('workflow upgrades: Meta Ads brief form, Distribution FAQ, new-tab external
   const distHtml=await (await get('/music-distribution')).text();
   assert.match(distHtml,/data-plan="Artist"/);
   assert.match(distHtml,/Distribution questions/);
+  assert.match(distHtml,/mailto:support@vampiremusic\.in/);
+
+  const privacyHtml=await (await get('/privacy')).text();
+  assert.match(privacyHtml,/mailto:support@vampiremusic\.in/);
 
   const mktHtml=await (await get('/music-marketing')).text();
   assert.match(mktHtml,/id="inquiry"/);

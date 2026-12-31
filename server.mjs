@@ -65,7 +65,7 @@ const env = {
   DB: firestoreDbAdapter,
   RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   NOTIFICATION_FROM: process.env.NOTIFICATION_FROM || '',
-  NOTIFICATION_TO: process.env.NOTIFICATION_TO || '',
+  NOTIFICATION_TO: process.env.NOTIFICATION_TO || 'support@vampiremusic.in',
 };
 
 const server = http.createServer(async (req, res) => {

@@ -47,10 +47,11 @@ function distributionFaq() {
 }
 
 export function form(title,service,field,prompt,extraField='') {
+  const supportMail = 'mailto:support@vampiremusic.in';
   const serviceControl = service
     ? `<input type="hidden" name="service" value="${service}">`
     : '<label>Area of interest<select name="service"><option>General inquiry</option><option>Music distribution</option><option>Music marketing</option></select></label>';
-  return `<section class="split inquiry" id="contact"><div><h2>${title}</h2><p class="intro">Share your project details so our team can follow up by email or WhatsApp.</p><p class="whatsapp">${link(whatsapp,'Chat on WhatsApp (+91 87894 73568) ↗',true)}</p></div>
+  return `<section class="split inquiry" id="contact"><div><h2>${title}</h2><p class="intro">Share your project details so our team can follow up by email or WhatsApp.</p><p class="whatsapp">${link(whatsapp,'Chat on WhatsApp (+91 87894 73568) ↗',true)}<br>${link(supportMail,'Email: support@vampiremusic.in')}</p></div>
   <form id="inquiry" method="post" action="/api/inquiries">
   <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
   <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
@@ -99,7 +100,7 @@ function privacyPage() {
       <article><h2>2. How We Use Your Details</h2><p>We use submitted details strictly to evaluate your release or campaign brief, share distribution or marketing quotes, coordinate onboarding, and respond via email or WhatsApp. We do not sell or rent client contact data to third parties.</p></article>
       <article><h2>3. Data Storage &amp; Access Security</h2><p>Submitted inquiries are stored in Google Cloud Firestore with access restricted to authorized Vampire Music Company administrators. Client distribution accounts on <code>app.vampiremusic.in</code> are governed by their portal sign-in credentials.</p></article>
       <article><h2>4. Third-Party Platforms</h2><p>Links to external services such as Spotify, WhatsApp Business and YouTube operate under their respective privacy policies. Advertising campaigns run through official Meta Ads and Google Ads systems.</p></article>
-      <article><h2>5. Contact &amp; Data Requests</h2><p>To update or request deletion of an inquiry submitted on this site, contact us via ${link('/contact','our contact form')} or ${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}. Last updated: December 2026.</p></article>
+      <article><h2>5. Contact &amp; Data Requests</h2><p>To update or request deletion of an inquiry submitted on this site, email us at ${link('mailto:support@vampiremusic.in','support@vampiremusic.in')}, use ${link('/contact','our contact form')}, or message ${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}. Last updated: December 2026.</p></article>
     </div></section>`;
 }
 
@@ -109,7 +110,7 @@ function termsPage() {
       <article><h2>1. Distribution &amp; Rights Ownership</h2><p>Artists and labels distributing through Vampire Music Company warrant that they hold valid rights or licenses for all submitted masters, compositions and artwork. Artists retain 100% of their net royalties according to their selected annual plan terms.</p></article>
       <article><h2>2. Advertising &amp; Promotion Estimates</h2><p>Views, stream targets and reach figures displayed in our YouTube Ads estimator and Meta Ads packages are planning estimates based on historical campaign benchmarks—not guaranteed fixed outcomes. Actual delivery depends on creative quality, audience targeting, platform auctions and organic listener response.</p></article>
       <article><h2>3. Campaign &amp; Inquiry Submissions</h2><p>Submitting an inquiry or campaign brief on this website requests a consultation and does not constitute an automatic charge. Final campaign scope, assets, ad-spend responsibilities and timelines are confirmed before launch.</p></article>
-      <article><h2>4. Platform Compliance</h2><p>We strictly prohibit artificial streaming bots or policy-violating traffic. All promotional campaigns use legitimate ad placements and listener outreach.</p></article>
+      <article><h2>4. Platform Compliance &amp; Support</h2><p>We strictly prohibit artificial streaming bots or policy-violating traffic. All promotional campaigns use legitimate ad placements and listener outreach. For official support or rights inquiries, write to ${link('mailto:support@vampiremusic.in','support@vampiremusic.in')}.</p></article>
     </div></section>`;
 }
 
@@ -126,17 +127,25 @@ export function createPages(home) {
     '/music-marketing/youtube-ads':[marketingPage(true,form),'YouTube Ads campaigns for music videos.'],
     '/portfolio':[masthead('Distribution portfolio','Our distribution portfolio.','Explore artists with music in our distribution catalog and visit their Spotify profiles.')+roster(),'Explore the Vampire Music Company distribution portfolio and artist Spotify profiles.'],
     '/about':[aboutPage(),'Learn about Vampire Music Company and the artists and labels we serve.'],
-    '/contact':[masthead('Contact us','Tell us about your project.','For distribution or music marketing inquiries, send a brief below or start a WhatsApp conversation.')+general,'Contact Vampire Music Company about your release, label partnership or campaign.'],
+    '/contact':[masthead('Contact us','Tell us about your project.','For distribution or music marketing inquiries, send a brief below, email support@vampiremusic.in, or start a WhatsApp conversation.')+general,'Contact Vampire Music Company about your release, label partnership or campaign.'],
     '/privacy':[privacyPage(),'Privacy policy for Vampire Music Company inquiries and music services.'],
     '/terms':[termsPage(),'Terms of service for Vampire Music Company distribution and music marketing.'],
     '/admin':[adminPage(),'Authorized lead management inbox for Vampire Music Company.']
   };
   for (const [path,brief] of Object.entries(briefs)) content[path]=[servicesPage(brief),brief.intro];
+  const orgJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Vampire Music Company',
+    email: 'support@vampiremusic.in',
+    telephone: '+91-8789473568',
+    logo: '/logo.png'
+  });
   return Object.fromEntries(Object.entries(content).map(([path,[body,description]])=>{
     const title = `${pageTitles[path] || 'Vampire Music'} | Vampire Music Company`;
     const robotsMeta = path === '/admin' ? '<meta name="robots" content="noindex,nofollow">' : '';
     return [path,`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141216"><title>${title}</title><meta name="description" content="${description}">${robotsMeta}<meta property="og:type" content="website"><meta property="og:site_name" content="Vampire Music Company"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="/og.png"><link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styles.css"><script defer src="/site.js"></script></head>
-<body><a href="#top" class="skip">Skip to content</a><header>${brand}<nav aria-label="Main navigation">${[['/','Home'],['/#services','Services'],['/music-distribution','Music Distribution'],['/portfolio','Portfolio'],['/music-marketing','Music Marketing']].map(([href,label])=>navLink(href,label,path,'desktop')).join('')}<a href="${portalUrl}" class="desktop" target="_blank" rel="noopener noreferrer">Client Login ↗</a><details class="menu"><summary>Explore</summary><div>${navigation(path)}<a href="${portalUrl}" target="_blank" rel="noopener noreferrer">Client Login ↗</a></div></details><a class="btn" href="/contact">Get in touch</a></nav></header><main id="top" tabindex="-1">${body}</main><footer><div>${brand}<p>Music distribution &amp; paid marketing for artists and record labels.</p></div><nav aria-label="Footer navigation">${navigation(path)}</nav><div class="footer-contact"><b>Contact &amp; Portals</b>${link(portalUrl,'Distribution Client Login ↗',true)}${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}${link('/contact','Send an inquiry')}</div></footer><div class="footer-meta"><span>© 2026 Vampire Music Company. All rights reserved.</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/admin">Admin Inbox</a></div></div></body></html>`];
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141216"><title>${title}</title><meta name="description" content="${description}">${robotsMeta}<meta property="og:type" content="website"><meta property="og:site_name" content="Vampire Music Company"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="/og.png"><link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styles.css"><script type="application/ld+json">${orgJsonLd}</script><script defer src="/site.js"></script></head>
+<body><a href="#top" class="skip">Skip to content</a><header>${brand}<nav aria-label="Main navigation">${[['/','Home'],['/#services','Services'],['/music-distribution','Music Distribution'],['/portfolio','Portfolio'],['/music-marketing','Music Marketing']].map(([href,label])=>navLink(href,label,path,'desktop')).join('')}<a href="${portalUrl}" class="desktop" target="_blank" rel="noopener noreferrer">Client Login ↗</a><details class="menu"><summary>Explore</summary><div>${navigation(path)}<a href="${portalUrl}" target="_blank" rel="noopener noreferrer">Client Login ↗</a></div></details><a class="btn" href="/contact">Get in touch</a></nav></header><main id="top" tabindex="-1">${body}</main><footer><div>${brand}<p>Music distribution &amp; paid marketing for artists and record labels.</p></div><nav aria-label="Footer navigation">${navigation(path)}</nav><div class="footer-contact"><b>Contact &amp; Portals</b>${link(portalUrl,'Distribution Client Login ↗',true)}${link('mailto:support@vampiremusic.in','support@vampiremusic.in')}${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}${link('/contact','Send an inquiry')}</div></footer><div class="footer-meta"><span>© 2026 Vampire Music Company. All rights reserved.</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/admin">Admin Inbox</a></div></div></body></html>`];
   }));
 }
