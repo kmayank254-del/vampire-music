@@ -5,6 +5,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.vampiremusic.in" }],
+      "destination": "https://vampiremusic.in/:path*",
+      "permanent": true
+    },
     { "source": "/success-stories", "destination": "/#success-stories", "permanent": false },
     { "source": "/creative-studio", "destination": "/#services", "permanent": false },
     { "source": "/for-artists", "destination": "/#services", "permanent": false },

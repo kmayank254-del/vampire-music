@@ -18,12 +18,29 @@ const labels = {
   '/about':'About Us',
   '/contact':'Contact Us'
 };
+const SITE_URL = 'https://vampiremusic.in';
 const pageTitles = {
-  ...labels,
+  '/': 'Vampire Music Company — Music Distribution & Music Marketing in India',
+  '/music-distribution': 'Music Distribution in India (100% Royalties) | Vampire Music Company',
+  '/music-marketing': 'Spotify Promotion & Meta Ads for Artists in India | Vampire Music Company',
+  '/music-marketing/youtube-ads': 'YouTube Ads for Music Videos in India (Calculator) | Vampire Music Company',
+  '/portfolio': 'Distributed Artists Portfolio (230+ Platforms) | Vampire Music Company',
+  '/about': 'About Vampire Music Company | Indian Music Distribution & Marketing',
+  '/contact': 'Contact Vampire Music Company | Distribution & Campaign Inquiry',
+  '/privacy': 'Privacy Policy | Vampire Music Company',
+  '/terms': 'Terms of Service | Vampire Music Company',
+  '/admin': 'Lead Inbox Admin | Vampire Music Company'
+};
+const breadcrumbNames = {
+  '/': 'Home',
+  '/music-distribution': 'Music Distribution',
+  '/music-marketing': 'Music Marketing',
   '/music-marketing/youtube-ads': 'YouTube Ads',
+  '/portfolio': 'Portfolio',
+  '/about': 'About Us',
+  '/contact': 'Contact Us',
   '/privacy': 'Privacy Policy',
-  '/terms': 'Terms of Service',
-  '/admin': 'Lead Inbox Admin'
+  '/terms': 'Terms of Service'
 };
 
 function navLink(href,label,current,className='') {
@@ -35,15 +52,16 @@ function navigation(current) {
   return Object.entries(labels).map(([href,label])=>navLink(href,label,current)).join('');
 }
 
+const distributionFaqs = [
+  ['How much of my royalties do I keep?', 'You keep 100% of your net royalties across all three annual plans (Artist, Label and Multi-Label), with quarterly royalty accounting and payouts.'],
+  ['Can I transfer my existing catalog without losing Spotify streams?', 'Yes. During catalog transfer onboarding we align your existing ISRC codes, track metadata and artwork so stream counts and playlist links carry forward cleanly.'],
+  ['Are YouTube Content ID and channel whitelisting available?', 'Digital rights management and Content ID eligibility review are included, and our Label and Multi-Label plans include YouTube channel whitelisting and publishing registration.'],
+  ['Which platforms and caller-tune services are covered?', 'Releases are delivered to 230+ digital music services worldwide—including Spotify, Apple Music, YouTube Music, JioSaavn, Instagram & Facebook Reels, Amazon Music, Gaana, Hungama, Deezer, TIDAL and Shazam—plus caller ringback tone (CRBT) excerpt selection.'],
+  ['How do I schedule a release date after choosing a plan?', 'Upload your master audio, cover art, credits and preferred release date in your distribution dashboard (or share your timeline in the onboarding form below) so our team can verify metadata before platform delivery.']
+];
+
 function distributionFaq() {
-  const faqs = [
-    ['How much of my royalties do I keep?', 'You keep 100% of your net royalties across all three annual plans (Artist, Label and Multi-Label), with quarterly royalty accounting and payouts.'],
-    ['Can I transfer my existing catalog without losing Spotify streams?', 'Yes. During catalog transfer onboarding we align your existing ISRC codes, track metadata and artwork so stream counts and playlist links carry forward cleanly.'],
-    ['Are YouTube Content ID and channel whitelisting available?', 'Digital rights management and Content ID eligibility review are included, and our Label and Multi-Label plans include YouTube channel whitelisting and publishing registration.'],
-    ['Which platforms and caller-tune services are covered?', 'Releases are delivered to 230+ digital music services worldwide—including Spotify, Apple Music, YouTube Music, JioSaavn, Instagram & Facebook Reels, Amazon Music, Gaana, Hungama, Deezer, TIDAL and Shazam—plus caller ringback tone (CRBT) excerpt selection.'],
-    ['How do I schedule a release date after choosing a plan?', 'Upload your master audio, cover art, credits and preferred release date in your distribution dashboard (or share your timeline in the onboarding form below) so our team can verify metadata before platform delivery.']
-  ];
-  return `<section class="promo-faq" aria-labelledby="dist-faq-title"><h2 id="dist-faq-title">Distribution questions</h2>${faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
+  return `<section class="promo-faq" aria-labelledby="dist-faq-title"><h2 id="dist-faq-title">Distribution questions</h2>${distributionFaqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
 }
 
 export function form(title,service,field,prompt,extraField='') {
@@ -119,36 +137,111 @@ function adminPage() {
     `<section><div id="admin-root" class="admin-shell"><div class="admin-bar"><p>Checking admin session…</p></div></div></section><script type="module" src="/admin.js?v=20261231m3"></script>`;
 }
 
+function pageJsonLd(path, description) {
+  const orgId = `${SITE_URL}/#organization`;
+  const graph = [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: 'Vampire Music Company',
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: 'support@vampiremusic.in',
+      telephone: '+91-8789473568',
+      areaServed: 'IN',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'support@vampiremusic.in',
+        telephone: '+91-8789473568',
+        availableLanguage: ['English', 'Hindi']
+      }
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: 'Vampire Music Company',
+      publisher: { '@id': orgId }
+    }
+  ];
+
+  if (path !== '/' && path !== '/admin') {
+    const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }];
+    if (path === '/music-marketing/youtube-ads') {
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Music Marketing', item: `${SITE_URL}/music-marketing` });
+      crumbs.push({ '@type': 'ListItem', position: 3, name: 'YouTube Ads', item: `${SITE_URL}${path}` });
+    } else {
+      crumbs.push({ '@type': 'ListItem', position: 2, name: breadcrumbNames[path] || 'Page', item: `${SITE_URL}${path}` });
+    }
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs });
+  }
+
+  if (path === '/music-distribution') {
+    graph.push({
+      '@type': 'Service',
+      name: 'Music Distribution in India',
+      serviceType: 'Digital Music Distribution',
+      provider: { '@id': orgId },
+      areaServed: 'IN',
+      description,
+      offers: plans.map((p) => ({
+        '@type': 'Offer',
+        name: `${p.name} Plan (Annual)`,
+        price: p.price.replace(/[^0-9]/g, ''),
+        priceCurrency: 'INR',
+        url: `${SITE_URL}/music-distribution#plans`
+      }))
+    });
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: distributionFaqs.map(([q, a]) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a }
+      }))
+    });
+  } else if (path === '/music-marketing' || path === '/music-marketing/youtube-ads') {
+    graph.push({
+      '@type': 'Service',
+      name: path === '/music-marketing' ? 'Spotify Promotion with Meta Ads' : 'YouTube Ads for Music Videos',
+      serviceType: 'Music Marketing',
+      provider: { '@id': orgId },
+      areaServed: 'IN',
+      description
+    });
+  }
+
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+}
+
 export function createPages(home) {
   const general = form('What’s your next release?',null,null,'How can we help?');
   const content = {
-    '/': [homepage(home),'Music distribution and music marketing for independent artists and record labels.'],
-    '/music-marketing':[marketingPage(false,form),'Spotify promotion packages with Meta Ads for artists and labels.'],
-    '/music-marketing/youtube-ads':[marketingPage(true,form),'YouTube Ads campaigns for music videos.'],
-    '/portfolio':[masthead('Distribution portfolio','Our distribution portfolio.','Explore artists with music in our distribution catalog and visit their Spotify profiles.')+roster(),'Explore the Vampire Music Company distribution portfolio and artist Spotify profiles.'],
-    '/about':[aboutPage(),'Learn about Vampire Music Company and the artists and labels we serve.'],
-    '/contact':[masthead('Contact us','Tell us about your project.','For distribution or music marketing inquiries, send a brief below, email support@vampiremusic.in, or start a WhatsApp conversation.')+general,'Contact Vampire Music Company about your release, label partnership or campaign.'],
+    '/': [homepage(home),'Distribute your music to 230+ platforms including Spotify, Apple Music, JioSaavn & Instagram Reels with 100% net royalties, plus Meta & YouTube Ads for artists and labels in India.'],
+    '/music-marketing':[marketingPage(false,form),'Promote your Spotify releases in India with targeted Meta Ads packages for independent artists and record labels—transparent reporting and zero bots.'],
+    '/music-marketing/youtube-ads':[marketingPage(true,form),'Run official YouTube Ads for your music video in India. Estimate views, impressions and media budget with our interactive Google Ads calculator.'],
+    '/portfolio':[masthead('Distribution portfolio','Our distribution portfolio.','Explore artists with music in our distribution catalog and visit their Spotify profiles.')+roster(),'Explore independent and regional artists distributed by Vampire Music Company across 230+ global streaming platforms.'],
+    '/about':[aboutPage(),'Learn about Vampire Music Company—worldwide digital music distribution, 100% royalty retention and paid music marketing for Indian artists and labels.'],
+    '/contact':[masthead('Contact us','Tell us about your project.','For distribution or music marketing inquiries, send a brief below, email support@vampiremusic.in, or start a WhatsApp conversation.')+general,'Contact Vampire Music Company for music distribution onboarding, label partnerships, Spotify Meta Ads or YouTube Ads campaigns.'],
     '/privacy':[privacyPage(),'Privacy policy for Vampire Music Company inquiries and music services.'],
     '/terms':[termsPage(),'Terms of service for Vampire Music Company distribution and music marketing.'],
     '/admin':[adminPage(),'Authorized lead management inbox for Vampire Music Company.']
   };
   for (const [path,brief] of Object.entries(briefs)) content[path]=[servicesPage(brief),brief.intro];
-  const orgJsonLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Vampire Music Company',
-    email: 'support@vampiremusic.in',
-    telephone: '+91-8789473568',
-    logo: '/logo.png'
-  });
   const menuIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const waIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.6 14.1c-.2.7-1.2 1.2-1.9 1.3-.5.1-1.2.1-1.9-.1-.5-.1-1-.3-1.8-.6-3.1-1.3-5.1-4.5-5.3-4.7-.1-.2-1.3-1.7-1.3-3.2 0-1.5.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.2.6.9 2.1.9 2.3.1.2.1.4 0 .6-.1.2-.2.4-.3.5-.2.2-.3.4-.5.5-.1.2-.3.3-.1.6.2.3.8 1.3 1.8 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1.2-.2.8-.9 1-1.3.2-.3.4-.3.7-.2.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.9-.1 1.5Z"/></svg>';
   return Object.fromEntries(Object.entries(content).map(([path,[body,description]])=>{
-    const title = `${pageTitles[path] || 'Vampire Music'} | Vampire Music Company`;
-    const robotsMeta = path === '/admin' ? '<meta name="robots" content="noindex,nofollow">' : '';
+    const title = pageTitles[path] || 'Vampire Music Company';
+    const canonicalUrl = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+    const ogImageUrl = `${SITE_URL}/og.png?v=20261231m3`;
+    const robotsMeta = path === '/admin'
+      ? '<meta name="robots" content="noindex,nofollow">'
+      : `<link rel="canonical" href="${canonicalUrl}">`;
+    const structuredData = pageJsonLd(path, description);
     const floatingWa = path === '/admin' ? '' : `<a class="wa-float" href="${whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="Chat with Vampire Music Company on WhatsApp">${waIcon}<span>WhatsApp</span></a>`;
     return [path,`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141216"><title>${title}</title><meta name="description" content="${description}">${robotsMeta}<meta property="og:type" content="website"><meta property="og:site_name" content="Vampire Music Company"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="/og.png?v=20261231m3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="/og.png?v=20261231m3"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"><link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styles.css?v=20261231m3"><script type="application/ld+json">${orgJsonLd}</script><script defer src="/site.js?v=20261231m3"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141216"><title>${title}</title><meta name="description" content="${description}">${robotsMeta}<meta property="og:type" content="website"><meta property="og:site_name" content="Vampire Music Company"><meta property="og:url" content="${canonicalUrl}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${ogImageUrl}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${ogImageUrl}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"><link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styles.css?v=20261231m3"><script type="application/ld+json">${structuredData}</script><script defer src="/site.js?v=20261231m3"></script></head>
 <body><div class="ambient-backdrop" aria-hidden="true"><div class="vinyl-rings"></div></div><a href="#top" class="skip">Skip to content</a><header>${brand}<nav aria-label="Main navigation">${[['/','Home'],['/#services','Services'],['/music-distribution','Music Distribution'],['/portfolio','Portfolio'],['/music-marketing','Music Marketing']].map(([href,label])=>navLink(href,label,path,'desktop')).join('')}<a href="${portalUrl}" class="desktop" target="_blank" rel="noopener noreferrer">Client Login ↗</a><details class="menu"><summary class="menu-trigger">${menuIcon}<span>Menu</span></summary><div>${navigation(path)}<a href="${portalUrl}" target="_blank" rel="noopener noreferrer">Client Login ↗</a></div></details><a class="btn" href="/contact">Get in touch</a></nav></header><main id="top" tabindex="-1">${body}</main><footer><div>${brand}<p>Music distribution &amp; paid marketing for artists and record labels.</p></div><nav aria-label="Footer navigation">${navigation(path)}</nav><div class="footer-contact"><b>Contact &amp; Portals</b>${link(portalUrl,'Distribution Client Login ↗',true)}${link('mailto:support@vampiremusic.in','support@vampiremusic.in')}${link(whatsapp,'WhatsApp Business (+91 87894 73568) ↗',true)}${link('/contact','Send an inquiry')}</div></footer><div class="footer-meta"><span>© 2026 Vampire Music Company. All rights reserved.</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/admin">Admin Inbox</a></div></div>${floatingWa}<div id="spotify-modal" class="spotify-modal" hidden role="dialog" aria-modal="true" aria-labelledby="spotify-modal-title"><div class="spotify-sheet"><div class="spotify-sheet-head"><strong id="spotify-modal-title">Artist Preview</strong><button type="button" id="spotify-modal-close" class="btn secondary">Close</button></div><div id="spotify-embed-slot"></div></div></div></body></html>`];
   }));
 }

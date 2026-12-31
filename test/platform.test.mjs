@@ -118,7 +118,13 @@ test('legal pages, admin bundle, active stores, SEO files and multi-checkbox for
   assert.doesNotMatch(homeHtml,/Wynk Music|Resso/);
   assert.match(homeHtml,/Instagram &amp; Reels|Instagram & Reels/);
   assert.match(homeHtml,/TIDAL/);
-  assert.match(homeHtml,/property="og:image" content="\/og\.png/);
+  assert.match(homeHtml,/property="og:image" content="https:\/\/vampiremusic\.in\/og\.png/);
+  assert.match(homeHtml,/<link rel="canonical" href="https:\/\/vampiremusic\.in\/">/);
+  const distSeoHtml=await (await get('/music-distribution')).text();
+  assert.match(distSeoHtml,/<link rel="canonical" href="https:\/\/vampiremusic\.in\/music-distribution">/);
+  assert.match(distSeoHtml,/"@type":"FAQPage"/);
+  assert.match(distSeoHtml,/"@type":"BreadcrumbList"/);
+  assert.match(distSeoHtml,/"@type":"Service"/);
 
   const sitemapXml=await (await get('/sitemap.xml')).text();
   assert.match(sitemapXml,/\/music-distribution<\/loc>/);

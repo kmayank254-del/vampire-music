@@ -52,9 +52,11 @@ for (const [assetPath,asset] of Object.entries(assets)) {
   await writeFile(outPath, asset.binary ? Buffer.from(asset.body,'base64') : asset.body);
 }
 const siteOrigin = 'https://vampiremusic.in';
+const lastmod = new Date().toISOString().slice(0, 10);
 await writeFile(join('public','robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${siteOrigin}/sitemap.xml\n`);
+const priorityFor = (p) => (p === '/' ? '1.0' : ['/music-distribution','/music-marketing','/music-marketing/youtube-ads','/portfolio'].includes(p) ? '0.9' : ['/about','/contact'].includes(p) ? '0.7' : '0.4');
 const sitemapUrls = Object.keys(pages)
   .filter((p) => p !== '/admin')
-  .map((p) => `  <url><loc>${siteOrigin}${p === '/' ? '/' : p}</loc></url>`)
+  .map((p) => `  <url><loc>${siteOrigin}${p === '/' ? '/' : p}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>${priorityFor(p)}</priority></url>`)
   .join('\n');
 await writeFile(join('public','sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`);
