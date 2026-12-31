@@ -5,27 +5,29 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.62 "Plus Jakarta Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 h1,h2,h3,p,ol{margin:0}
-h1,h2,h3{line-height:1.1;letter-spacing:-.045em}
-h1{font-size:clamp(2.65rem,5.2vw,5.4rem);font-weight:750}
-h2{font-size:clamp(1.85rem,3.1vw,3rem);font-weight:680}
-h3{font-size:1.24rem}
+h1,h2,h3{font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;line-height:1.08;letter-spacing:-.035em}
+h1{font-size:clamp(2.65rem,5.2vw,5.4rem);font-weight:700}
+h2{font-size:clamp(1.85rem,3.1vw,3rem);font-weight:700}
+h3{font-size:1.26rem}
 p{color:var(--muted)}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--violet)}
 section,header,footer{padding-inline:var(--gutter)}
 section{padding-block:clamp(3.5rem,6vw,6rem);border-bottom:1px solid #252429}
 header,footer,.actions,header nav,.brand,.section-row,.platforms{display:flex;align-items:center}
-header{justify-content:space-between;gap:2rem;position:relative;z-index:5;background:#09090bf7;border-bottom:1px solid var(--line);padding-block:.85rem}
-header nav{gap:1.6rem;font-size:.89rem;font-weight:550}
-.brand{gap:.6rem;font-size:1.19rem;font-weight:850;letter-spacing:.035em;line-height:1}
-.brand small{display:block;font-size:.57rem;letter-spacing:.21em;margin-top:.25rem}
+header{justify-content:space-between;gap:2rem;position:sticky;top:0;z-index:40;background:rgba(9,8,13,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(196,149,255,.16);padding-block:.78rem;box-shadow:0 10px 32px -18px rgba(0,0,0,.85)}
+header nav{gap:1.5rem;font-size:.89rem;font-weight:550}
+.brand{gap:.6rem;font-family:"Space Grotesk",sans-serif;font-size:1.19rem;font-weight:700;letter-spacing:.035em;line-height:1}
+.brand small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:.57rem;letter-spacing:.21em;margin-top:.25rem}
 .mark{width:34px;height:34px;border-radius:7px}
 .menu{position:relative}
-.menu summary{cursor:pointer;min-height:44px;padding:.65rem .35rem;white-space:nowrap}
-.menu div{position:absolute;right:0;top:calc(100% + 14px);width:15rem;max-height:70vh;overflow:auto;padding:.55rem;background:#151319;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0009}
-.menu a{display:flex;align-items:center;min-height:44px;padding:.45rem .7rem;border-radius:5px}
+.menu summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.42rem;min-height:42px;padding:.45rem .85rem;border-radius:99px;border:1px solid rgba(196,149,255,.24);background:rgba(255,255,255,.04);white-space:nowrap;transition:border-color .18s,background .18s}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{border-color:var(--violet);background:rgba(147,70,212,.16)}
+.menu div{position:absolute;right:0;top:calc(100% + 12px);width:15.5rem;max-height:70vh;overflow:auto;padding:.55rem;background:rgba(19,16,25,.97);backdrop-filter:blur(14px);border:1px solid rgba(196,149,255,.24);border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.78)}
+.menu a{display:flex;align-items:center;min-height:44px;padding:.45rem .7rem;border-radius:7px}
 .menu a:hover{background:#29222f}
 .btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.67rem 1.4rem;border:1px solid #c495ff75;border-radius:99px;background:linear-gradient(105deg,#773cdb,#9346d4);box-shadow:0 2px 18px #9046e633;color:white;font-family:inherit;font-weight:650;font-size:.96rem;line-height:1.35;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .btn:hover,button:hover{transform:translateY(-2px);box-shadow:0 4px 23px #984bfd50;color:white}
@@ -88,7 +90,7 @@ footer p{margin-top:.75rem}footer nav{display:grid;grid-template-columns:1fr 1fr
 [hidden]{display:none!important}:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
 @media(max-width:70rem){header .desktop{display:none}}
 @media(max-width:900px){.steps,.profile-grid{grid-template-columns:1fr 1fr}header nav{gap:1rem}footer{flex-wrap:wrap}}
-@media(max-width:670px){:root{--gutter:5vw}.service-grid,.steps,.cards,.profile-grid,.list,.split{grid-template-columns:1fr}.service-card,.service-card:nth-last-child(-n+2){grid-column:auto}.split{gap:1.5rem}.section-row{align-items:flex-start;flex-direction:column}.hero::before{background-position:60% center}.hero h1{font-size:clamp(2.35rem,8.8vw,3.6rem)}.menu div{right:-5rem;width:min(15rem,90vw)}footer{flex-direction:column}header{gap:.55rem}header nav{gap:.6rem}header .btn{padding:.55rem .75rem;font-size:.82rem}.brand{font-size:1rem}}
+@media(max-width:670px){:root{--gutter:4.5vw}.service-grid,.steps,.cards,.profile-grid,.list,.split{grid-template-columns:1fr}.service-card,.service-card:nth-last-child(-n+2){grid-column:auto}.split{gap:1.5rem}.section-row{align-items:flex-start;flex-direction:column}.hero::before{background-position:60% center}.hero h1{font-size:clamp(2.35rem,8.8vw,3.6rem)}.menu div{right:-5rem;width:min(15rem,90vw)}footer{flex-direction:column}header{gap:.45rem}header nav{gap:.45rem}header .btn{padding:.48rem .72rem;font-size:.82rem}.menu summary{padding:.38rem .62rem;font-size:.82rem;gap:.3rem}.brand{font-size:.96rem}.mark{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
 .price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
@@ -262,3 +264,43 @@ body{position:relative;isolation:isolate;overflow-x:clip}
   .platforms.store-gallery ul.marquee-track{animation-duration:42s}
   .hero-spectrum span,.eq-bars i{animation-duration:2.2s}
 }
+
+/* Ultra-Premium 3D Glass Rim-Light & Surface Polish */
+.service-card,.cards article,.profile,.price-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 42px -28px rgba(0,0,0,.92)}
+.service-card:hover,.profile:hover{border-color:rgba(196,149,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 46px -24px rgba(132,58,214,.35)}
+.icon{width:3rem;height:3rem;border-radius:13px;border:1px solid rgba(240,220,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px rgba(135,66,220,.42)}
+
+/* Verified Proof Strip below Hero */
+.proof-strip{padding-block:1.6rem;background:linear-gradient(180deg,rgba(24,17,36,.78),rgba(13,11,18,.88));border-bottom:1px solid rgba(196,149,255,.18)}
+.proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0}
+.proof-grid div{display:flex;flex-direction:column-reverse;gap:.25rem;padding:1rem 1.2rem;border-radius:14px;border:1px solid rgba(196,149,255,.14);background:rgba(255,255,255,.025);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.proof-grid dd{margin:0;font-family:"Space Grotesk",sans-serif;font-size:clamp(1.65rem,2.6vw,2.25rem);font-weight:700;line-height:1.05;background:linear-gradient(95deg,#fff,#cfa6ff);background-clip:text;-webkit-text-fill-color:transparent}
+.proof-grid dt{font-size:.86rem;color:var(--muted);line-height:1.35}
+@media(max-width:860px){.proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Highlighted Label Plan */
+.price-card:has(.plan-badge){border-color:rgba(196,149,255,.68);background:linear-gradient(155deg,#3e2554 0%,#15121d 48%,var(--surface) 100%);box-shadow:inset 0 1px 0 rgba(240,220,255,.24),0 20px 54px -22px rgba(147,70,212,.45)}
+.plan-badge{margin:-.25rem 0 .25rem;border-color:#a573f0;background:rgba(147,70,212,.28);color:#f1e3ff;font-weight:650}
+
+/* Portfolio Preview Chips & In-Page Spotify Modal */
+.profile-meta{min-width:0;display:grid;gap:.18rem}
+.profile-links{display:flex;align-items:center;gap:.65rem;margin-top:.38rem;flex-wrap:wrap}
+.preview-chip{min-height:32px;padding:.24rem .72rem;border-radius:99px;border:1px solid rgba(196,149,255,.42);background:rgba(147,70,212,.2);color:#f0e2ff;font-size:.78rem;font-weight:650;box-shadow:none;line-height:1.2}
+.preview-chip:hover{background:rgba(147,70,212,.42);transform:translateY(-1px);box-shadow:0 4px 14px rgba(147,70,212,.35)}
+.profile .spotify-link{margin:0;font-size:.82rem;font-weight:600;color:var(--violet)}
+.spotify-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem;background:rgba(6,5,10,.78);backdrop-filter:blur(8px)}
+.spotify-sheet{width:min(100%,28rem);background:#14111c;border:1px solid rgba(196,149,255,.35);border-radius:18px;padding:1.1rem;box-shadow:0 28px 70px rgba(0,0,0,.85);display:grid;gap:.9rem}
+.spotify-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.spotify-sheet-head strong{font-family:"Space Grotesk",sans-serif;font-size:1.05rem}
+.spotify-sheet-head .btn{min-height:36px;padding:.35rem .9rem;font-size:.84rem}
+
+/* Floating Quick WhatsApp Pill */
+.wa-float{position:fixed;right:1.15rem;bottom:1.15rem;z-index:55;display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:.6rem 1.05rem;border-radius:99px;border:1px solid rgba(154,242,190,.42);background:linear-gradient(120deg,#15803d,#16a34a);color:#fff;font-weight:650;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 22px rgba(22,163,74,.38);transition:transform .2s,box-shadow .2s}
+.wa-float:hover{color:#fff;transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 28px rgba(34,197,94,.52)}
+@media(max-width:520px){.wa-float{right:.85rem;bottom:.85rem;padding:.55rem .9rem;font-size:.85rem}}
+
+/* YouTube Calculator Visual SaaS Metric Tiles */
+.yt-metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.yt-metric-tile{background:linear-gradient(145deg,#241935,#161221);border:1px solid rgba(196,149,255,.26);border-radius:12px;padding:.8rem .95rem;display:grid;gap:.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.yt-metric-tile span{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.yt-metric-tile strong{font-family:"Space Grotesk",sans-serif;font-size:clamp(1.2rem,2vw,1.55rem);color:#f3e6ff;font-variant-numeric:tabular-nums}

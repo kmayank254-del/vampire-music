@@ -30,12 +30,39 @@ function setMinStartDate() {
 }
 setMinStartDate();
 
+const tilesEl=document.querySelector('#campaign-tiles');
+
+function renderTiles(summaryText) {
+  if (!tilesEl) return;
+  const tiles = [];
+  const viewsMatch = summaryText.match(/Estimated paid views:\s*([^\s]+)/);
+  const impMatch = summaryText.match(/Estimated impressions:\s*([^\s]+)/);
+  const spendMatch = summaryText.match(/Ad spend:\s*([^\n]+)/);
+  const totalMatch = summaryText.match(/Subtotal before tax:\s*([^\n]+)/);
+  if (viewsMatch) tiles.push(['Est. Paid Views', viewsMatch[1]]);
+  if (impMatch) tiles.push(['Est. Impressions', impMatch[1]]);
+  if (spendMatch) tiles.push(['Ad Spend', spendMatch[1]]);
+  if (totalMatch) tiles.push(['Total (pre-tax)', totalMatch[1]]);
+  if (!tiles.length) {
+    tilesEl.innerHTML = '';
+    tilesEl.hidden = true;
+    return;
+  }
+  tilesEl.hidden = false;
+  tilesEl.innerHTML = tiles
+    .map(([label, val]) => `<div class="yt-metric-tile"><span>${escapeText(label)}</span><strong>${escapeText(val)}</strong></div>`)
+    .join('');
+}
+
 function update() {
   try {
-    result.textContent=campaignSummary(packageId.value,selected(),budget.value);
+    const summary=campaignSummary(packageId.value,selected(),budget.value);
+    result.textContent=summary;
+    renderTiles(summary);
     submit.disabled=sending;
   } catch(err) {
     result.textContent=err.message;
+    if (tilesEl) { tilesEl.innerHTML = ''; tilesEl.hidden = true; }
     submit.disabled=true;
   }
 }

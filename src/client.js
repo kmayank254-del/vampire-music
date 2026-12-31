@@ -383,3 +383,36 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     revealObserver.observe(el);
   });
 }
+
+// 1-Click In-Page Spotify Artist Preview Modal
+const spotifyModal = document.getElementById('spotify-modal');
+const spotifySlot = document.getElementById('spotify-embed-slot');
+const spotifyTitle = document.getElementById('spotify-modal-title');
+const spotifyClose = document.getElementById('spotify-modal-close');
+
+function closeSpotifyModal() {
+  if (!spotifyModal) return;
+  spotifyModal.hidden = true;
+  if (spotifySlot) spotifySlot.innerHTML = '';
+}
+
+if (spotifyModal && spotifySlot) {
+  for (const btn of document.querySelectorAll('[data-spotify-preview]')) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.spotifyPreview;
+      const name = btn.dataset.artistName || 'Artist Preview';
+      if (!/^[a-zA-Z0-9]{10,40}$/.test(id || '')) return;
+      if (spotifyTitle) spotifyTitle.textContent = `${name} · Spotify Preview`;
+      spotifySlot.innerHTML = `<iframe title="Spotify preview for ${escapeText(name)}" src="https://open.spotify.com/embed/artist/${encodeURIComponent(id)}?utm_source=generator&theme=0" width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border:0;border-radius:12px;display:block"></iframe>`;
+      spotifyModal.hidden = false;
+      spotifyClose?.focus();
+    });
+  }
+  spotifyClose?.addEventListener('click', closeSpotifyModal);
+  spotifyModal.addEventListener('click', (e) => {
+    if (e.target === spotifyModal) closeSpotifyModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !spotifyModal.hidden) closeSpotifyModal();
+  });
+}

@@ -16,6 +16,7 @@ export function youtubePage(quoteUrl) {
   <label>Package<select name="packageId">${cfg.packages.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select></label>
   <label hidden id="budget-field">Custom ad spend (₹)<input type="number" name="budget" min="0.01" max="999999999" step=".01" inputmode="decimal"></label>
   <fieldset id="yt-formats"><legend>Eligible ad formats</legend></fieldset>
+  <div id="campaign-tiles" class="yt-metrics-grid" aria-hidden="true"></div>
   <output id="campaign-result" aria-live="polite"></output>
   <p id="rate-note">${cfg.rateLabel} estimates divide media spend equally across selected formats. Actual delivery depends on the auction and audience. Views and impressions are estimates, never guaranteed.</p></div>
   <div class="yt-panel"><p class="eyebrow" style="justify-self:start;margin:0">Step 2 · Video &amp; Targeting Brief</p><h2>Campaign booking request</h2>
@@ -32,5 +33,5 @@ export function youtubePage(quoteUrl) {
   <label>Additional campaign notes (optional)<textarea name="brief" maxlength="900" placeholder="Share target audience notes, vertical Shorts cut details or release timing."></textarea></label>
   <button type="submit" disabled>Send booking request</button><div role="status" id="booking-status"></div>
   <p>Prefer WhatsApp? <a class="under" href="${quoteUrl}" target="_blank" rel="noopener noreferrer">Request a campaign quote ↗</a></p></div></form>
-  ${reporting}<script type="module" src="/youtube-client.mjs?v=20261231m2"></script>`;
+  ${reporting}<script type="module" src="/youtube-client.mjs?v=20261231m3"></script>`;
 }

@@ -8,9 +8,12 @@ const clients = [
   {name:'Kishore Kakade',review:'Professional service, transparent communication, and a dedicated approach to music promotion. Highly recommended for artists and record labels.'}, {name:'Sanjay Kangbam',review:'Vampire Music Company is my first choice for music distribution.'}
 ];
 
+const iconDistribution = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75" stroke-opacity=".95"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#f0dcff" stroke-width="2" stroke-linecap="round"/><path d="M6.8 17.2A7.5 7.5 0 0 1 5.5 12" stroke="#f0dcff" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const iconMarketing = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 15.5V9.5a1 1 0 0 1 1-1h3.2L16.5 4v17l-8.3-4.5H5a1 1 0 0 1-1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.2 8.4a5.5 5.5 0 0 1 0 8.2" stroke="#f0dcff" stroke-width="1.9" stroke-linecap="round"/><path d="M8.5 16.5 9.6 20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`;
+
 const services = [
-  ['Music Distribution','Deliver your recordings to streaming platforms and manage metadata, royalties and rights.','/music-distribution','Distribution & rights','♫'],
-  ['Music Marketing','Promote your release with Meta Ads for Spotify or YouTube Ads for your music video.','/music-marketing','Promotion & campaigns','◉'],
+  ['Music Distribution','Deliver your recordings to streaming platforms and manage metadata, royalties and rights.','/music-distribution','Distribution & rights',iconDistribution],
+  ['Music Marketing','Promote your release with Meta Ads for Spotify or YouTube Ads for your music video.','/music-marketing','Promotion & campaigns',iconMarketing],
 ];
 const steps = [
   ['Share your brief','Tell us about your music, goals and release timeline.'],
@@ -18,14 +21,22 @@ const steps = [
   ['Prepare your release','Gather masters, artwork, credits and the campaign assets you need.'],
   ['Launch and review','Coordinate delivery and review the reporting agreed for your project.']
 ];
+const proofStats = [
+  ['230+','Global streaming & social platforms'],
+  ['100%','Net artist royalties retained'],
+  ['1.2M+','Peak monthly listeners on roster'],
+  ['Quarterly','Transparent royalty reporting']
+];
+
 export function homepage(hero) {
-  const cards = services.map(([name,copy,url,scope,icon])=>`<article class="service-card"><span class="icon" aria-hidden="true">${icon}</span><h3><a href="${url}">${name}</a></h3><p>${copy}</p><span class="tag">${scope}</span><a class="card-link" href="${url}">Explore ${name}</a></article>`).join('');
+  const cards = services.map(([name,copy,url,scope,icon])=>`<article class="service-card"><span class="icon" aria-hidden="true">${icon}</span><h3><a href="${url}">${name}</a></h3><p>${copy}</p><span class="tag">${scope}</span><a class="card-link" href="${url}">Explore ${name} →</a></article>`).join('');
+  const statsBar = `<section class="proof-strip" aria-label="Key platform highlights"><dl class="proof-grid">${proofStats.map(([num,label])=>`<div><dt>${label}</dt><dd>${num}</dd></div>`).join('')}</dl></section>`;
   const clientCards = clients.map(({name,review})=>{
     const initials=name.split(' ').map(part=>part[0]).join('');
     return `<li><span class="credit-initials" aria-hidden="true">${initials}</span><div><strong>${name}</strong>${review ? '<blockquote>'+review+'</blockquote>' : ''}</div></li>`;
   }).join('');
   const profiles = artists.map(artistCard).join('');
-  return hero.replace('<!-- store logos -->',storeMarquee())+`<section id="services"><div class="section-title"><p class="eyebrow">Our Services</p><h2>One platform for every<br> stage of your release.</h2></div><div class="service-grid">${cards}</div></section>
+  return hero.replace('<!-- store logos -->',storeMarquee())+statsBar+`<section id="services"><div class="section-title"><p class="eyebrow">Our Services</p><h2>One platform for every<br> stage of your release.</h2></div><div class="service-grid">${cards}</div></section>
   <section class="shade" id="artists"><div class="section-row"><div><h2>Our Distribution Portfolio</h2><p>${snapshotNote}</p></div><a class="text-link" href="/portfolio">View full portfolio</a></div><div class="profile-grid">${profiles}</div></section>
   <section><div class="section-title"><h2>How It Works</h2></div><ol class="steps">${steps.map(([heading,copy])=>`<li><h3>${heading}</h3><p>${copy}</p></li>`).join('')}</ol></section>
   <section id="success-stories" class="shade" aria-labelledby="stories-title"><div class="section-title"><h2 id="stories-title">Success Stories</h2><p>Meet our clients. From all of us at Vampire Music Company, thank you for choosing to work with us.</p></div>
