@@ -1,3 +1,4 @@
+import {dirname,join} from 'node:path';
 import {stores} from './src/stores.mjs';
 import {plans} from './src/plans.mjs';
 import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
@@ -38,4 +39,22 @@ const worker = config+'\n'+model+'\n'+await readFile('worker.mjs','utf8');
 await writeFile('dist/server/index.js', 'const PLAN_NAMES = '+JSON.stringify(plans.map(plan=>plan.name))+';\nconst PAGES = '+JSON.stringify(pages)+';\nconst ASSETS = '+JSON.stringify(assets)+';\n'+worker);
 await cp('drizzle','dist/server/drizzle',{recursive:true});
 await writeFile('index.html',pages['/']);
-await writeFile('public/.keep','');
+
+// Emit pre-rendered static pages and assets into public/ for zero-cold-start Vercel CDN delivery.
+for (const [route,html] of Object.entries(pages)) {
+  const outPath = route === '/' ? join('public','index.html') : join('public',route.replace(/^\/+/,''),'index.html');
+  await mkdir(dirname(outPath),{recursive:true});
+  await writeFile(outPath,html);
+}
+for (const [assetPath,asset] of Object.entries(assets)) {
+  const outPath = join('public',assetPath.replace(/^\/+/,''));
+  await mkdir(dirname(outPath),{recursive:true});
+  await writeFile(outPath, asset.binary ? Buffer.from(asset.body,'base64') : asset.body);
+}
+const siteOrigin = 'https://vampiremusic.in';
+await writeFile(join('public','robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${siteOrigin}/sitemap.xml\n`);
+const sitemapUrls = Object.keys(pages)
+  .filter((p) => p !== '/admin')
+  .map((p) => `  <url><loc>${siteOrigin}${p === '/' ? '/' : p}</loc></url>`)
+  .join('\n');
+await writeFile(join('public','sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`);
