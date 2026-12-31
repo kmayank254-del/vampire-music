@@ -23,9 +23,16 @@ export default async function handler(req, res) {
     const proto = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(',')[0]?.trim() || 'https';
     const rawHost = req.headers['x-forwarded-host'] || req.headers.host || 'vampiremusic.in';
     const host = (Array.isArray(rawHost) ? rawHost[0] : rawHost).split(',')[0].trim();
-    const url = `${proto}://${host}${req.url || '/'}`;
-    const parsed = new URL(url);
-    const path = parsed.pathname.replace(/\/$/, '') || '/';
+
+    const incoming = new URL(`${proto}://${host}${req.url || '/'}`);
+    const rewrittenPath = incoming.searchParams.get('__path');
+    if (rewrittenPath !== null) {
+      incoming.searchParams.delete('__path');
+      incoming.pathname = rewrittenPath.startsWith('/') ? rewrittenPath : `/${rewrittenPath}`;
+    }
+
+    const url = incoming.toString();
+    const path = incoming.pathname.replace(/\/$/, '') || '/';
     const method = req.method || 'GET';
 
     // Forward POST /api/inquiries to the live Cloud Run + Firestore backend so leads persist in vampire-music-db
