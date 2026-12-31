@@ -32,5 +32,5 @@ export function youtubePage(quoteUrl) {
   <label>Additional campaign notes (optional)<textarea name="brief" maxlength="900" placeholder="Share target audience notes, vertical Shorts cut details or release timing."></textarea></label>
   <button type="submit" disabled>Send booking request</button><div role="status" id="booking-status"></div>
   <p>Prefer WhatsApp? <a class="under" href="${quoteUrl}" target="_blank" rel="noopener noreferrer">Request a campaign quote ↗</a></p></div></form>
-  ${reporting}<script type="module" src="/youtube-client.mjs"></script>`;
+  ${reporting}<script type="module" src="/youtube-client.mjs?v=20261231m2"></script>`;
 }

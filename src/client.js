@@ -253,7 +253,7 @@ for (const img of document.querySelectorAll('.artist-image')) {
   if (img.complete && !img.naturalWidth) useInitials();
 }
 
-// Live 60fps Sonic Frequency Wave Canvas in Hero (auto-pauses offscreen & respects reduced-motion)
+// Live 60fps Sonic Frequency Wave Canvas in Hero (mobile-scaled curvature + glowing nodes)
 const sonicCanvas = document.getElementById('sonic-canvas');
 if (sonicCanvas && sonicCanvas.getContext) {
   const ctx = sonicCanvas.getContext('2d');
@@ -265,12 +265,19 @@ if (sonicCanvas && sonicCanvas.getContext) {
     phase = 0;
 
   const ribbons = [
-    { amp: 34, freq: 0.0042, speed: 0.016, yRatio: 0.44, color: 'rgba(196, 149, 255, 0.34)', lw: 2.0 },
-    { amp: 48, freq: 0.0031, speed: -0.012, yRatio: 0.52, color: 'rgba(155, 81, 224, 0.28)', lw: 1.8 },
-    { amp: 24, freq: 0.0058, speed: 0.021, yRatio: 0.58, color: 'rgba(234, 196, 255, 0.22)', lw: 1.3 },
-    { amp: 58, freq: 0.0025, speed: 0.009, yRatio: 0.65, color: 'rgba(128, 56, 208, 0.22)', lw: 2.2 },
-    { amp: 18, freq: 0.0072, speed: -0.018, yRatio: 0.49, color: 'rgba(214, 160, 255, 0.17)', lw: 1.1 },
+    { amp: 38, freq: 0.0046, yRatio: 0.34, color: 'rgba(218, 174, 255, 0.58)', lw: 2.3 },
+    { amp: 52, freq: 0.0035, yRatio: 0.45, color: 'rgba(170, 96, 248, 0.50)', lw: 2.1 },
+    { amp: 28, freq: 0.0064, yRatio: 0.54, color: 'rgba(242, 206, 255, 0.42)', lw: 1.6 },
+    { amp: 60, freq: 0.0029, yRatio: 0.64, color: 'rgba(138, 62, 224, 0.42)', lw: 2.5 },
+    { amp: 22, freq: 0.0078, yRatio: 0.40, color: 'rgba(226, 178, 255, 0.32)', lw: 1.4 },
   ];
+
+  const nodes = Array.from({ length: 14 }, (_, i) => ({
+    xRatio: (i * 0.073 + 0.06) % 0.94,
+    yRatio: 0.18 + ((i * 0.19) % 0.64),
+    r: 1.6 + (i % 3) * 0.9,
+    offset: i * 0.9,
+  }));
 
   function resizeCanvas() {
     const rect = sonicCanvas.parentElement.getBoundingClientRect();
@@ -284,18 +291,24 @@ if (sonicCanvas && sonicCanvas.getContext) {
 
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
-    const step = width < 600 ? 10 : 8;
+    const isMobile = width < 700;
+    const freqScale = isMobile ? 2.35 : 1;
+    const ampScale = isMobile ? 0.85 : 1;
+    const step = isMobile ? 6 : 8;
+
     for (let idx = 0; idx < ribbons.length; idx++) {
       const r = ribbons[idx];
       const baseY = height * r.yRatio;
+      const f = r.freq * freqScale;
+      const a = r.amp * ampScale;
       ctx.beginPath();
       for (let x = 0; x <= width; x += step) {
         const envelope = Math.sin((x / width) * Math.PI);
         const y =
           baseY +
-          (Math.sin(x * r.freq + phase * (idx + 1) * 0.55) * r.amp +
-            Math.cos(x * r.freq * 1.7 - phase * 0.8) * (r.amp * 0.42)) *
-            (0.35 + 0.65 * envelope);
+          (Math.sin(x * f + phase * (idx + 1) * 0.58) * a +
+            Math.cos(x * f * 1.65 - phase * 0.9) * (a * 0.45)) *
+            (0.42 + 0.58 * envelope);
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -303,12 +316,22 @@ if (sonicCanvas && sonicCanvas.getContext) {
       ctx.lineWidth = r.lw;
       ctx.stroke();
     }
+
+    for (const n of nodes) {
+      const nx = width * n.xRatio + Math.sin(phase * 0.7 + n.offset) * 14;
+      const ny = height * n.yRatio + Math.cos(phase * 0.85 + n.offset) * 16;
+      const alpha = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(phase * 1.4 + n.offset));
+      ctx.beginPath();
+      ctx.arc(nx, ny, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232, 194, 255, ${alpha.toFixed(2)})`;
+      ctx.fill();
+    }
   }
 
   function tick() {
     rafId = 0;
-    if (!heroVisible || document.hidden || reducedMotion.matches) return;
-    phase += 0.022;
+    if (!heroVisible || document.hidden) return;
+    phase += reducedMotion.matches ? 0.012 : 0.038;
     drawFrame();
     rafId = requestAnimationFrame(tick);
   }
@@ -316,7 +339,7 @@ if (sonicCanvas && sonicCanvas.getContext) {
   function startOrDraw() {
     resizeCanvas();
     drawFrame();
-    if (!reducedMotion.matches && heroVisible && !rafId) {
+    if (heroVisible && !rafId) {
       rafId = requestAnimationFrame(tick);
     }
   }
@@ -329,7 +352,7 @@ if (sonicCanvas && sonicCanvas.getContext) {
     new IntersectionObserver(
       ([entry]) => {
         heroVisible = entry.isIntersecting;
-        if (heroVisible && !rafId && !reducedMotion.matches) rafId = requestAnimationFrame(tick);
+        if (heroVisible && !rafId) rafId = requestAnimationFrame(tick);
       },
       { threshold: 0.05 }
     ).observe(sonicCanvas);

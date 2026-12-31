@@ -108,7 +108,12 @@ export default {
       body=asset.binary ? Uint8Array.from(atob(asset.body),c=>c.charCodeAt(0)) : asset.body;
       type=asset.type;
     } else return new Response('Page not found',{status:404});
-    const cacheHeader = Object.hasOwn(ASSETS,path) ? 'public, max-age=86400' : 'no-cache';
+    const isVersionedAsset = Object.hasOwn(ASSETS,path) && reqUrl.searchParams.has('v');
+    const cacheHeader = isVersionedAsset
+      ? 'public, max-age=86400'
+      : Object.hasOwn(ASSETS,path)
+        ? 'public, max-age=60, must-revalidate'
+        : 'no-cache, must-revalidate';
     return new Response(request.method==='HEAD'?null:body,{headers:{
       'Content-Type':type,'Cache-Control':cacheHeader,
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'
