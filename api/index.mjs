@@ -28,7 +28,12 @@ export default async function handler(req, res) {
     const rewrittenPath = incoming.searchParams.get('__path');
     if (rewrittenPath !== null) {
       incoming.searchParams.delete('__path');
-      incoming.pathname = rewrittenPath.startsWith('/') ? rewrittenPath : `/${rewrittenPath}`;
+      incoming.pathname = '/' + rewrittenPath.replace(/^\/+/, '');
+    } else if (incoming.pathname === '/api/index.mjs' || incoming.pathname === '/api/index') {
+      const orig = req.headers['x-vercel-original-path'] || req.headers['x-invoke-path'];
+      if (typeof orig === 'string' && orig.startsWith('/') && !orig.startsWith('/api/index')) {
+        incoming.pathname = orig;
+      }
     }
 
     const url = incoming.toString();
