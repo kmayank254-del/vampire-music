@@ -30,6 +30,7 @@ for (const [path,file,type,binary] of [
   assets[path] = {type,binary,body:(await readFile(file)).toString(binary?'base64':'utf8')};
 }
 await mkdir('dist/server',{recursive:true});
+await mkdir('public',{recursive:true});
 // Inline the same pricing model into the deployed single-file Worker.
 const config = (await readFile('src/youtube-config.mjs','utf8')).replace('export const youtubeSettings','const cfg');
 const model = (await readFile('src/youtube-model.mjs','utf8')).replace(/^import .*?;$/m,'').replaceAll('export ','');
@@ -37,3 +38,4 @@ const worker = config+'\n'+model+'\n'+await readFile('worker.mjs','utf8');
 await writeFile('dist/server/index.js', 'const PLAN_NAMES = '+JSON.stringify(plans.map(plan=>plan.name))+';\nconst PAGES = '+JSON.stringify(pages)+';\nconst ASSETS = '+JSON.stringify(assets)+';\n'+worker);
 await cp('drizzle','dist/server/drizzle',{recursive:true});
 await writeFile('index.html',pages['/']);
+await writeFile('public/.keep','');
