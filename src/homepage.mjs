@@ -1,5 +1,5 @@
 import {artistCard,snapshotNote} from './portfolio.mjs';
-import {storeLogos} from './stores.mjs';
+import {storeMarquee} from './stores.mjs';
 import {artists} from './content.mjs';
 
 // Add each client's approved wording in the optional review field.
@@ -25,7 +25,7 @@ export function homepage(hero) {
     return `<li><span class="credit-initials" aria-hidden="true">${initials}</span><div><strong>${name}</strong>${review ? '<blockquote>'+review+'</blockquote>' : ''}</div></li>`;
   }).join('');
   const profiles = artists.map(artistCard).join('');
-  return hero.replace('<!-- store logos -->',storeLogos())+`<section id="services"><div class="section-title"><p class="eyebrow">Our Services</p><h2>One platform for every<br> stage of your release.</h2></div><div class="service-grid">${cards}</div></section>
+  return hero.replace('<!-- store logos -->',storeMarquee())+`<section id="services"><div class="section-title"><p class="eyebrow">Our Services</p><h2>One platform for every<br> stage of your release.</h2></div><div class="service-grid">${cards}</div></section>
   <section class="shade" id="artists"><div class="section-row"><div><h2>Our Distribution Portfolio</h2><p>${snapshotNote}</p></div><a class="text-link" href="/portfolio">View full portfolio</a></div><div class="profile-grid">${profiles}</div></section>
   <section><div class="section-title"><h2>How It Works</h2></div><ol class="steps">${steps.map(([heading,copy])=>`<li><h3>${heading}</h3><p>${copy}</p></li>`).join('')}</ol></section>
   <section id="success-stories" class="shade" aria-labelledby="stories-title"><div class="section-title"><h2 id="stories-title">Success Stories</h2><p>Meet our clients. From all of us at Vampire Music Company, thank you for choosing to work with us.</p></div>

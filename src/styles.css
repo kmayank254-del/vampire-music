@@ -209,3 +209,47 @@ main:focus:not(:focus-visible){outline:0}
 .confirm-card .btn{justify-self:start;width:auto}
 .admin-toolbar{display:grid;grid-template-columns:1fr minmax(14rem,20rem);gap:1rem;align-items:center}
 @media(max-width:860px){.admin-toolbar{grid-template-columns:1fr}}
+
+/* Sonic Motion & Ambient Studio Depth */
+body{position:relative;isolation:isolate;overflow-x:clip}
+.shade,.directory{background:rgba(14,13,16,.78);backdrop-filter:blur(2px)}
+.ambient-backdrop{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(760px 460px at 86% 18%,rgba(147,70,212,.09),transparent 70%),radial-gradient(680px 440px at 12% 76%,rgba(110,48,190,.07),transparent 70%)}
+.vinyl-rings{position:absolute;right:-260px;top:16%;width:920px;height:920px;border-radius:50%;border:1px solid rgba(196,149,255,.085);background:conic-gradient(from 0deg,transparent 0deg,rgba(196,149,255,.055) 45deg,transparent 110deg,transparent 180deg,rgba(155,81,224,.045) 225deg,transparent 290deg);box-shadow:inset 0 0 0 92px transparent,inset 0 0 0 93px rgba(196,149,255,.065),inset 0 0 0 188px transparent,inset 0 0 0 189px rgba(196,149,255,.05),inset 0 0 0 284px transparent,inset 0 0 0 285px rgba(196,149,255,.04);mask-image:radial-gradient(circle,transparent 14%,#000 38%,#000 66%,transparent 74%);-webkit-mask-image:radial-gradient(circle,transparent 14%,#000 38%,#000 66%,transparent 74%);animation:spin-orbit 88s linear infinite;will-change:transform}
+
+.sonic-stage{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.aurora-orb{position:absolute;border-radius:50%;filter:blur(74px);opacity:.48;will-change:transform}
+.aurora-one{width:34rem;height:24rem;right:4%;top:-8%;background:radial-gradient(circle,rgba(176,94,255,.55),rgba(105,36,196,0) 72%);animation:aurora-drift 17s ease-in-out infinite alternate}
+.aurora-two{width:28rem;height:22rem;left:18%;bottom:-14%;background:radial-gradient(circle,rgba(222,126,255,.38),rgba(92,34,168,0) 72%);animation:aurora-drift 22s ease-in-out infinite alternate-reverse}
+.sonic-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.92}
+
+.eyebrow{display:inline-flex;align-items:center;gap:.55rem}
+.eq-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:.82rem}
+.eq-bars i{display:block;width:2.5px;border-radius:2px;background:linear-gradient(180deg,#f0dcff,#b673ff);height:35%;animation:eq-pulse 1.15s ease-in-out infinite alternate;transform-origin:bottom}
+.eq-bars i:nth-child(2){height:85%;animation-delay:.22s}
+.eq-bars i:nth-child(3){height:55%;animation-delay:.44s}
+.eq-bars i:nth-child(4){height:95%;animation-delay:.12s}
+
+/* Seamless Homepage Release Platforms Marquee */
+.marquee-viewport{overflow:hidden;width:100%;max-width:min(100%,56rem);margin-top:.75rem;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.platforms.store-gallery ul.marquee-track{display:flex;grid-template-columns:none;width:max-content;max-width:none;gap:.65rem;margin:0;padding:.2rem 0;animation:store-glide 32s linear infinite;will-change:transform}
+.marquee-viewport:hover ul.marquee-track,.marquee-viewport:focus-within ul.marquee-track{animation-play-state:paused}
+.platforms.store-gallery ul.marquee-track li{flex:0 0 auto;width:8.4rem;min-height:2.85rem;padding:.45rem .85rem;border-radius:9px;background:rgba(255,255,255,.96);box-shadow:0 8px 22px rgba(0,0,0,.38);transition:transform .2s}
+.platforms.store-gallery ul.marquee-track li:hover{transform:translateY(-2px)}
+
+/* Staggered Scroll-Reveal */
+.will-reveal{opacity:0;transform:translate3d(0,20px,0);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1);transition-delay:var(--reveal-delay,0ms)}
+.will-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+
+@keyframes spin-orbit{to{transform:rotate(360deg)}}
+@keyframes aurora-drift{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(4%,5%,0) scale(1.08)}100%{transform:translate3d(-2%,8%,0) scale(.96)}}
+@keyframes eq-pulse{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+@keyframes store-glide{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-50% - .325rem),0,0)}}
+
+@media(prefers-reduced-motion:reduce){
+  .vinyl-rings,.aurora-orb,.eq-bars i,.platforms.store-gallery ul.marquee-track{animation:none!important}
+  .marquee-viewport{mask-image:none;-webkit-mask-image:none}
+  .platforms.store-gallery ul.marquee-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+  .platforms.store-gallery ul.marquee-track li{width:auto}
+  .platforms.store-gallery ul.marquee-track li[aria-hidden=true]{display:none}
+  .will-reveal{opacity:1!important;transform:none!important}
+}
