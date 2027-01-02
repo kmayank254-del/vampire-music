@@ -178,3 +178,37 @@ test('workflow upgrades: Meta Ads brief form, Distribution FAQ, new-tab external
   assert.match(savedMsg,/Campaign package: Growth Meta Ads · ₹9,999 agency fee/);
   assert.match(savedMsg,/\[Lead source: \/music-marketing · UTM: meta \/ paid \/ reels-growth\]/);
 });
+
+import {matchAssistantReply} from '../src/assistant.mjs';
+test('AI Music Assistant bundle resolves and answers English, Hinglish, Hindi & dynamic YouTube Ads queries',async()=>{
+  assert.equal((await get('/assistant.js')).status,200);
+  const homeHtml=await (await get('/')).text();
+  assert.match(homeHtml,/\/assistant\.js\?v=20270102a1/);
+  const adminHtml=await (await get('/admin')).text();
+  assert.doesNotMatch(adminHtml,/assistant\.js/);
+
+  const distReply=matchAssistantReply('distribution plans kitna paisa lagega');
+  assert.match(distReply.answer,/₹2,000/);
+  assert.match(distReply.answer,/₹5,000/);
+  assert.match(distReply.answer,/₹10,000/);
+
+  const hindiReply=matchAssistantReply('कॉलर ट्यून और रॉयल्टी कितना मिलेगा');
+  assert.match(hindiReply.answer,/100%|CRBT|Caller/i);
+
+  const ytViewsReply=matchAssistantReply('10,000 YouTube views kitna lagega?');
+  assert.match(ytViewsReply.answer,/₹1,600/);
+
+  const ytBudgetReply=matchAssistantReply('₹3,200 YouTube budget me kitne views aayenge');
+  assert.match(ytBudgetReply.answer,/20,000 views/);
+
+  const metaReply=matchAssistantReply('Spotify Meta Ads promotion packages');
+  assert.match(metaReply.answer,/₹4,999/);
+  assert.match(metaReply.answer,/₹9,999/);
+
+  const loginReply=matchAssistantReply('client dashboard login nahi ho raha');
+  assert.match(loginReply.answer,/app\.vampiremusic\.in/);
+
+  const fallbackReply=matchAssistantReply('random unrelated xyzzy query');
+  assert.equal(fallbackReply.id,'fallback');
+  assert.ok(fallbackReply.links.some((l)=>l.href.includes('wa.me/918789473568')));
+});

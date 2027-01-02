@@ -14,9 +14,19 @@ const adminBundle = await build({
   write: false,
 });
 
+const assistantBundle = await build({
+  entryPoints: ['src/assistant.mjs'],
+  bundle: true,
+  format: 'iife',
+  minify: true,
+  target: 'es2022',
+  write: false,
+});
+
 const pages = createPages(await readFile('src/home.html','utf8'));
 const assets = {
-  '/admin.js': {type:'text/javascript', binary:false, body:adminBundle.outputFiles[0].text}
+  '/admin.js': {type:'text/javascript', binary:false, body:adminBundle.outputFiles[0].text},
+  '/assistant.js': {type:'text/javascript', binary:false, body:assistantBundle.outputFiles[0].text}
 };
 for (const [path,file,type,binary] of [
   ['/violet-wave.jpg','src/violet-wave.jpg','image/jpeg',true],
